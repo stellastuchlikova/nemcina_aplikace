@@ -45,3 +45,6 @@ Kontrola syntaxe všech JS souborů: `node --check app.js && node --check data.j
 
 ### Automatické online doplnění (verze 1.23)
 Neznámé základní tvary aplikace vyhledá přímo ve veřejném českém a německém Wiktionary (`online-lookup.js`, MediaWiki API). U jednoznačných hesel doplní slovní druh, člen, plurál, Präteritum, Perfekt a český význam, pokud jsou ve zdroji dostupné. Více variant ponechá k výběru. Odkazy na zdroje (CC BY-SA 4.0) uloží spolu s novými slovy. Pokud Wiktionary neobsahuje český význam jednoznačného hesla, zkusí veřejnou překladovou paměť MyMemory (bez účtu; omezený bezplatný přístup); takový překlad je označen jako slovníkově neověřený. MyMemory nedoplňuje gramatické tvary. Žádné koncovky aplikace neodhaduje. Obě služby dostávají jen hledané německé heslo, nikoli kontext, výsledky učení nebo obsah místní databáze. Seznam je pouze doplňkový odkaz. Při nedostupnosti služby zůstává ruční zadání. Testy: `node --test tests/*.test.cjs`; kontrola syntaxe: `node --check online-lookup.js`.
+
+### Navigace (1.24)
+Pouze právě otevřená sekce je tmavě zelená s kontrastním světlým textem; ostatní sekce jsou béžové, včetně Tréninku. Platí také pro mobilní navigaci.
