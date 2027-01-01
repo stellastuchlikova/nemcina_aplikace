@@ -255,3 +255,92 @@ const EXAM = [
 {id:"bildung",title:"Bildung und Zukunft",cs:"Vzdělávání a budoucnost",questions:["Was sind deine Pläne nach dem Abitur?","Welche Fähigkeiten sind für die Zukunft wichtig?","Welche Vorteile hat ein Studium im Ausland?","Wie könnte man das Schulsystem verbessern?"],phrases:["Nach dem Abitur möchte ich …","Ich lege großen Wert auf …","Eine wichtige Voraussetzung dafür ist …"]},
 {id:"reisen",title:"Reisen und Urlaub",cs:"Cestování a dovolená",questions:["Warum reisen Menschen?","Welche Reiseformen bevorzugst du?","Was kann man auf Reisen über andere Kulturen lernen?","Welche Auswirkungen hat der Tourismus auf die Umwelt?"],phrases:["Reisen erweitert den eigenen Horizont.","Man bekommt die Gelegenheit, …","Dabei darf man nicht vergessen, dass …"]}
 ];
+
+// Original study material. Vocabulary examples do not add records to the personal dictionary.
+const GRAMMAR_COURSES={
+  gender:{
+    title:"Rody podstatných jmen a členy",
+    theory:[
+      ["Základní pravidlo","Německá podstatná jména se uč s určitým členem der, die nebo das. Rod českého překladu nemusí odpovídat německému rodu."],
+      ["Ženský rod · die","Koncovky -ung, -heit, -keit, -schaft, -ion a -tät jsou spolehlivými vodítky: die Veränderung, die Freiheit, die Möglichkeit, die Mannschaft, die Information."],
+      ["Střední rod · das","Zdrobněliny na -chen a -lein jsou středního rodu. Zpodstatnělé infinitivy také: das Mädchen, das Büchlein, das Läuten, das Lesen."],
+      ["Mužský rod · der","Mužské osoby a názvy dnů, měsíců a ročních období mají obvykle mužský rod: der Lehrer, der Montag, der Januar, der Sommer."],
+      ["Složeniny a výjimky","Ve složenině určuje rod poslední podstatné jméno: das Ladegerät (das Gerät), der Bildschirm (der Schirm). Koncovka -e často označuje ženský rod, ale například der Gedanke je výjimka. Slova bez spolehlivého vodítka se uč jako celek."]
+    ],
+    practice:[
+      ["___ Veränderung (změna)","die","Koncovka -ung: die Veränderung."],
+      ["___ Gedanke (myšlenka)","der","Der Gedanke je mužského rodu navzdory koncovce -e."],
+      ["___ Ladegerät (nabíječka)","das","Poslední část složeniny je das Gerät."],
+      ["___ Mannschaft (tým)","die","Koncovka -schaft: die Mannschaft."],
+      ["___ Schatz (poklad)","der","Der Schatz je mužského rodu; zapamatuj si člen s podstatným jménem."],
+      ["___ Läuten (zvonění)","das","Zpodstatnělý infinitiv: das Läuten."],
+      ["___ Stimme (hlas)","die","Die Stimme je ženského rodu."],
+      ["___ Mädchen (dívka)","das","Zdrobnělina na -chen má vždy střední rod."],
+      ["___ Freiheit (svoboda)","die","Koncovka -heit: die Freiheit."],
+      ["___ Bildschirm (obrazovka)","der","Poslední část: der Schirm."],
+      ["___ Ergebnis (výsledek)","das","Das Ergebnis je středního rodu. Ne všechna slova na -nis mají stejný rod."],
+      ["___ Lehrer (učitel)","der","Mužská osoba: der Lehrer."],
+      ["___ Milieu (prostředí)","das","Das Milieu je středního rodu."],
+      ["___ Möglichkeit (možnost)","die","Koncovka -keit: die Möglichkeit."]
+    ],
+    test:[
+      ["___ Beziehung (vztah)","die","Koncovka -ung: die Beziehung."],
+      ["___ Vorbild (vzor)","das","Poslední část složeniny: das Bild."],
+      ["___ Erfolg (úspěch)","der","Der Erfolg je mužského rodu."],
+      ["___ Träne (slza)","die","Die Träne je ženského rodu."],
+      ["___ Büchlein (knížka)","das","Zdrobnělina na -lein má střední rod."],
+      ["___ Gelegenheit (příležitost)","die","Koncovka -heit: die Gelegenheit."],
+      ["___ Gegenspieler (protihráč)","der","Poslední část: der Spieler."],
+      ["___ Lesen (čtení)","das","Zpodstatnělý infinitiv má střední rod."],
+      ["___ Entwicklung (vývoj)","die","Koncovka -ung: die Entwicklung."],
+      ["___ Geschäft (obchod)","das","Das Geschäft je středního rodu."],
+      ["___ Sommer (léto)","der","Názvy ročních období obvykle mají mužský rod."],
+      ["___ Unterkunft (ubytování)","die","Die Unterkunft je ženského rodu."],
+      ["___ Krieg (válka)","der","Der Krieg je mužského rodu."],
+      ["___ Angebot (nabídka)","das","Das Angebot je středního rodu."],
+      ["___ Information (informace)","die","Koncovka -ion: die Information."]
+    ]
+  },
+  plural:{
+    title:"Tvorba množného čísla",
+    theory:[
+      ["Člen v množném čísle","V nominativu i akuzativu plurálu má určitý člen vždy tvar die: der Gedanke → die Gedanken, das Dorf → die Dörfer."],
+      ["Koncovka -n/-en","Mnoho ženských podstatných jmen tvoří plurál koncovkou -n nebo -en: die Träne → die Tränen, die Beziehung → die Beziehungen."],
+      ["Koncovky -e a -er","Například der Grund → die Gründe, das Ergebnis → die Ergebnisse, das Dorf → die Dörfer. Někdy se mění samohláska na ä, ö nebo ü."],
+      ["Bez nové koncovky a -s","U mnoha slov na -er, -el, -en je plurál beze změny nebo jen s přehláskou: der Krieger → die Krieger. U některých přejatých slov se používá -s: das Team → die Teams."],
+      ["Pozor na význam","Některá slova běžný plurál nemají (die Stille). Plurál se uč s celým podstatným jménem; pravidla jsou vodítka, ne záruka."]
+    ],
+    practice:[
+      ["die Beziehung","die Beziehungen","Koncovka -en."],
+      ["der Gedanke","die Gedanken","Koncovka -n."],
+      ["das Dorf","die Dörfer","Koncovka -er a přehláska o → ö."],
+      ["die Stadt","die Städte","Koncovka -e a přehláska a → ä."],
+      ["das Ergebnis","die Ergebnisse","Koncovka -e; píše se dvojité s."],
+      ["der Akku","die Akkus","Koncovka -s."],
+      ["die Mannschaft","die Mannschaften","Koncovka -en."],
+      ["das Team","die Teams","Přejaté slovo s koncovkou -s."],
+      ["der Krieger","die Krieger","Plurál má stejný tvar jako singulár."],
+      ["die Träne","die Tränen","Koncovka -n."],
+      ["der Grund","die Gründe","Koncovka -e a přehláska u → ü."],
+      ["das Treffen","die Treffen","Plurál je beze změny."],
+      ["die Stille","bez plurálu","V běžném významu se plurál nepoužívá.",["kein Plural","bez množného čísla","—","-"]]
+    ],
+    test:[
+      ["die Veränderung","die Veränderungen","Koncovka -en."],
+      ["das Ladegerät","die Ladegeräte","Koncovka -e."],
+      ["der Schatz","die Schätze","Koncovka -e a přehláska a → ä."],
+      ["die Batterie","die Batterien","Koncovka -n."],
+      ["das Milieu","die Milieus","Koncovka -s."],
+      ["die Unterkunft","die Unterkünfte","Koncovka -e a přehláska u → ü."],
+      ["der Bildschirm","die Bildschirme","Koncovka -e."],
+      ["das Angebot","die Angebote","Koncovka -e."],
+      ["die Schulter","die Schultern","Koncovka -n."],
+      ["der Umstand","die Umstände","Koncovka -e a přehláska a → ä."],
+      ["die Entwicklung","die Entwicklungen","Koncovka -en."],
+      ["das Geschäft","die Geschäfte","Koncovka -e."],
+      ["der Gegenspieler","die Gegenspieler","Plurál je beze změny."],
+      ["die Stimme","die Stimmen","Koncovka -n."],
+      ["das Ehepaar","die Ehepaare","Koncovka -e."]
+    ]
+  }
+};
