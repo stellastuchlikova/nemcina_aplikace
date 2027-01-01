@@ -70,3 +70,21 @@
   .training-card .flip-card{padding:18px 14px 43px}
 }
 @media(prefers-reduced-motion:reduce){.flip-card.is-turning .card-inner{animation:none}}
+
+/* Translation practice: written recall with immediate dictionary feedback. */
+.writing-prompt{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:180px;padding:24px 18px;background:#f0f3e9;border:1px solid #bfcbbc;border-radius:8px;margin:12px 0 20px;gap:7px}
+.writing-prompt h2{font-size:clamp(28px,4.5vw,47px);overflow-wrap:anywhere;line-height:1.15;max-width:100%}
+.writing-form,.writing-result{width:min(100%,550px);margin:0 auto}
+.writing-form input{font-size:20px;min-height:54px;padding:12px 15px}
+.writing-characters{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin:9px 0 0}
+.writing-characters button{min-width:36px;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--surface);font-size:16px}
+.writing-actions{justify-content:center;flex-wrap:wrap}
+.writing-result{padding:18px;border:1px solid #c5d3c3;background:#edf2e8;border-radius:7px;text-align:center;overflow-wrap:anywhere}
+.writing-result.writing-wrong{border-color:#d6b3a5;background:#f7ede8}
+.writing-attempt{font-size:14px;color:var(--muted);margin:10px 0 3px}
+.writing-solution{font:400 clamp(24px,3.8vw,38px)/1.2 var(--serif);margin:8px 0 12px}
+.writing-result .flash-forms:empty{display:none}
+.training-card .flash-forms .plural-value{padding:12px 20px;min-width:150px;min-height:70px;justify-content:center}
+.training-card .flash-forms .plural-value b{font:400 clamp(22px,3vw,30px)/1.2 var(--serif);letter-spacing:-.3px}
+.training-card .flash-forms .plural-value small{font-size:10px;letter-spacing:1px;margin-bottom:3px}
+@media(max-width:640px){.writing-prompt{min-height:140px;padding:18px 12px}.writing-form input{font-size:18px}.writing-result{padding:13px}.writing-actions .btn{flex:1}.writing-characters button{min-width:30px}}
