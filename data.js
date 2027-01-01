@@ -247,14 +247,6 @@ const GRAMMAR = [
 ["Ich bin in ___ Schule.","der",["die","den"],"Poloha ve škole (wo?) → dativ."],
 ["Ich warte auf ___ Bus.","den",["dem","der"],"Warten auf se pojí s akuzativem."]]}
 ];
-const EXAM = [
-{id:"kunst",title:"Kunst und Kultur",cs:"Umění a kultura",questions:["Welche Rolle spielt Kunst in unserer Gesellschaft?","Welche Kunstformen interessieren dich besonders?","Sollte der Staat Kultur finanziell unterstützen?","Wie kann Kunst unsere Sicht auf die Welt verändern?"],phrases:["Meiner Meinung nach spielt Kunst eine wichtige Rolle.","Kunst ermöglicht es uns, Gefühle auszudrücken.","Einerseits …, andererseits …"]},
-{id:"verkehr",title:"Verkehr und Umwelt",cs:"Doprava a životní prostředí",questions:["Welche Verkehrsmittel benutzt du im Alltag?","Welche Vor- und Nachteile haben öffentliche Verkehrsmittel?","Wie könnte man den Verkehr umweltfreundlicher gestalten?","Welche Verantwortung trägt der Einzelne?"],phrases:["Ein wesentlicher Vorteil besteht darin, dass …","Im Vergleich zum Auto ist die Bahn oft umweltfreundlicher.","Es wäre sinnvoll, … zu fördern."]},
-{id:"medien",title:"Massenmedien",cs:"Média a sociální sítě",questions:["Welche Medien nutzt du am häufigsten?","Wie beeinflussen soziale Medien Jugendliche?","Wie erkennt man zuverlässige Informationen?","Welche Chancen und Risiken bietet das Internet?"],phrases:["Die Medien beeinflussen unsere Wahrnehmung.","Man sollte Informationen kritisch hinterfragen.","Es lässt sich nicht leugnen, dass …"]},
-{id:"sport",title:"Sport und Gesundheit",cs:"Sport a zdraví",questions:["Welche Rolle spielt Sport in deinem Leben?","Warum ist Bewegung wichtig?","Welche Vor- und Nachteile hat Leistungssport?","Was verstehst du unter einem gesunden Lebensstil?"],phrases:["Regelmäßige Bewegung kann das Wohlbefinden fördern.","Es kommt darauf an, ein Gleichgewicht zu finden.","Aus meiner Sicht …"]},
-{id:"bildung",title:"Bildung und Zukunft",cs:"Vzdělávání a budoucnost",questions:["Was sind deine Pläne nach dem Abitur?","Welche Fähigkeiten sind für die Zukunft wichtig?","Welche Vorteile hat ein Studium im Ausland?","Wie könnte man das Schulsystem verbessern?"],phrases:["Nach dem Abitur möchte ich …","Ich lege großen Wert auf …","Eine wichtige Voraussetzung dafür ist …"]},
-{id:"reisen",title:"Reisen und Urlaub",cs:"Cestování a dovolená",questions:["Warum reisen Menschen?","Welche Reiseformen bevorzugst du?","Was kann man auf Reisen über andere Kulturen lernen?","Welche Auswirkungen hat der Tourismus auf die Umwelt?"],phrases:["Reisen erweitert den eigenen Horizont.","Man bekommt die Gelegenheit, …","Dabei darf man nicht vergessen, dass …"]}
-];
 
 // Original study material. Vocabulary examples do not add records to the personal dictionary.
 const GRAMMAR_COURSES={
@@ -471,32 +463,6 @@ Object.assign(GRAMMAR_COURSES,{
     ]
   }
 });
-
-// School's twenty oral exam topics. Existing topic IDs retain saved notes.
-const MATURITA_TOPICS=[
-["tag","Tagesprogramm","Denní program",["Wie sieht ein typischer Schultag bei dir aus?","Wie organisierst du deine Zeit?","Welche Gewohnheiten helfen dir, konzentriert zu bleiben?","Wie lässt sich Schule mit Freizeit vereinbaren?"],["In der Regel beginne ich den Tag mit …","Je nachdem, wie viel Zeit ich habe, …","Es fällt mir leichter, wenn …"]],
-["freizeit","Hobbys und Freizeit","Koníčky a volný čas",["Wie verbringst du deine Freizeit?","Welche Hobbys würdest du gern ausprobieren?","Welche Bedeutung hat Freizeit für die Gesundheit?","Sollten Jugendliche weniger Zeit am Handy verbringen?"],["In meiner Freizeit beschäftige ich mich mit …","Ein guter Ausgleich zum Alltag ist …","Es hängt davon ab, ob …"]],
-["kunst","Kunst und Kultur","Umění a kultura"],
-["reisen","Reisen und Urlaub","Cestování a dovolená"],
-["verkehr","Verkehr","Doprava"],
-["bildung","Schule und Bildung","Škola a vzdělání",["Wie ist dein Schulalltag organisiert?","Was gefällt dir am tschechischen Schulsystem?","Welche Rolle spielen Fremdsprachen?","Wie könnte man Schülerinnen und Schüler besser auf das Berufsleben vorbereiten?"],["An meiner Schule wird großer Wert auf … gelegt.","Meines Erachtens sollte …","Ein Nachteil besteht darin, dass …"]],
-["arbeit","Arbeit und Beruf","Práce a povolání",["Welche Berufe findest du besonders interessant?","Was ist dir bei der Berufswahl wichtig?","Welche Erfahrungen können Nebenjobs vermitteln?","Wie verändert sich die Arbeitswelt durch Digitalisierung?"],["Bei der Berufswahl kommt es auf … an.","Ich könnte mir vorstellen, …","Berufliche Erfahrung ermöglicht es, …"]],
-["zukunft","Zukunftspläne","Plány do budoucnosti",["Was möchtest du nach dem Abitur machen?","Welche Ziele hast du für die nächsten Jahre?","Was spricht für ein Studium im Ausland?","Wie gehst du mit Unsicherheit bei Entscheidungen um?"],["Ich habe vor, …","Langfristig möchte ich …","Sollte sich die Gelegenheit ergeben, …"]],
-["medien","Massenmedien","Masmédia"],
-["sport","Sport","Sport"],
-["gesundheit","Gesundheit und gesunde Lebensweise","Zdraví a zdravý životní styl",["Was bedeutet ein gesunder Lebensstil für dich?","Wie kann man mit Stress umgehen?","Warum ist Schlaf wichtig?","Wie können Schulen gesundheitsbewusstes Verhalten fördern?"],["Es ist sinnvoll, regelmäßig …","Sowohl körperliche als auch psychische Gesundheit …","Man sollte darauf achten, dass …"]],
-["essen","Essen und Trinken","Jídlo a pití",["Was isst du gern und warum?","Wie unterscheiden sich Essgewohnheiten in verschiedenen Ländern?","Welche Vorteile hat selbst gekochtes Essen?","Wie könnte man Lebensmittelverschwendung reduzieren?"],["Typisch für die tschechische Küche ist …","Im Gegensatz dazu …","Ein bewusster Umgang mit Lebensmitteln …"]],
-["wetter","Wetter und Jahreszeiten","Počasí a roční doby",["Welche Jahreszeit magst du am liebsten?","Wie beeinflusst das Wetter deinen Alltag?","Wie unterscheiden sich die Jahreszeiten in verschiedenen Regionen?","Wie kann man sich auf extreme Wetterereignisse vorbereiten?"],["Im Frühling wird es …","Während es im Winter …, …","Das hängt unter anderem vom Klima ab."]],
-["umwelt","Natur und Umweltschutz","Příroda a ochrana životního prostředí",["Welche Umweltprobleme findest du besonders wichtig?","Was kannst du im Alltag für die Umwelt tun?","Welche Verantwortung tragen Unternehmen?","Wie kann man wirtschaftliche Entwicklung und Umweltschutz vereinbaren?"],["Um die Umwelt zu schützen, sollte man …","Eine nachhaltige Lösung wäre …","Nicht nur Einzelpersonen, sondern auch Unternehmen …"]],
-["feste","Feste und Bräuche","Svátky a tradice",["Welche Feste feierst du besonders gern?","Welche Traditionen gibt es in Tschechien?","Welche Unterschiede kennst du zu anderen Ländern?","Warum verändern sich Bräuche im Laufe der Zeit?"],["Es ist bei uns üblich, …","Dieser Brauch geht auf … zurück.","Im Laufe der Zeit hat sich … verändert."]],
-["heimat","Heimatstadt","Moje město",["Woher kommst du und wie würdest du deinen Heimatort beschreiben?","Welche Möglichkeiten bietet der Ort Jugendlichen?","Welche Vor- und Nachteile hat das Leben dort?","Was würdest du in deiner Gemeinde verbessern?"],["Mein Heimatort liegt …","Besonders schätze ich …","Ich würde mir wünschen, dass …"]],
-["tschechien","Tschechische Republik","Česká republika",["Wie würdest du Tschechien jemandem vorstellen?","Welche Landschaften und Sehenswürdigkeiten würdest du empfehlen?","Welche Traditionen sind dir wichtig?","Welche Herausforderungen siehst du für das Land?"],["Tschechien grenzt an …","Das Land ist unter anderem für … bekannt.","Erwähnenswert ist außerdem …"]],
-["prag","Prag","Praha",["Was würdest du Gästen in Prag zeigen?","Welche Bedeutung hat Prag für Tschechien?","Welche Möglichkeiten bietet die Stadt Studierenden?","Wie kann eine Stadt mit vielen Touristen umgehen?"],["Zu den bekanntesten Sehenswürdigkeiten gehört …","Die Hauptstadt zeichnet sich durch … aus.","Einerseits profitiert die Stadt von …, andererseits …"]],
-["deutschland","Bundesrepublik Deutschland","Spolková republika Německo",["Welche Regionen Deutschlands kennst du?","Was interessiert dich an der deutschen Kultur?","Welche Städte würdest du gern besuchen?","Welche Gemeinsamkeiten und Unterschiede siehst du zwischen Deutschland und Tschechien?"],["Deutschland besteht aus …","Besonders bekannt ist …","Was mich an Deutschland interessiert, ist …"]],
-["kulturen","Andere Länder, andere Kulturen","Jiné země, jiné kultury",["Welche Länder und Kulturen interessieren dich?","Was lernt man durch interkulturelle Begegnungen?","Wie können Missverständnisse entstehen?","Welche Bedeutung haben Fremdsprachen für internationale Zusammenarbeit?"],["Durch den Kontakt mit anderen Kulturen …","Man sollte offen dafür sein, …","Es ist wichtig, sich in andere hineinzuversetzen."]]
-];
-const oldExamById=Object.fromEntries(EXAM.map(t=>[t.id,t]));
-EXAM.splice(0,EXAM.length,...MATURITA_TOPICS.map(([id,title,cs,questions,phrases])=>({id,title,cs,questions:questions||oldExamById[id].questions,phrases:phrases||oldExamById[id].phrases})));
 
 const GOETHE_FORMAT={
  B1:[["Lesen","65 min","5 částí · porozumění korespondenci, článkům, inzerátům a pokynům"],["Hören","přibližně 40 min","4 části · oznámení, rozhovory, rozhlasové pořady"],["Schreiben","60 min","3 úlohy · osobní zpráva, názor, krátká formální zpráva"],["Sprechen","15 min / dvojice","Společné plánování, prezentace tématu a reakce"]],
