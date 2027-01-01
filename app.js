@@ -3,6 +3,18 @@ const KEY="nemcina-levou-zadni-v1";
 const initial=()=>({version:1,words:[],reviews:{},mistakes:{},notes:{},finished:{},attempts:0,correct:0,days:{},vocabDays:{},dailyGoal:20});
 let state=initial(), storageError=false;
 try{const saved=localStorage.getItem(KEY);if(saved){const parsed=JSON.parse(saved);if(parsed.version===1)state={...initial(),...parsed};}}catch{storageError=true;}
+// Retire the demonstration vocabulary without disturbing personal entries or grammar history.
+const retiredSample=id=>/^v(?:[1-9]|1[0-9]|20)$/.test(id);
+let removedSamples=false;
+for(const bucket of [state.reviews,state.mistakes]){
+  for(const id of Object.keys(bucket))if(retiredSample(id)){delete bucket[id];removedSamples=true;}
+}
+const migrationDay=new Date().toLocaleDateString("sv-SE");
+const dayRecord=state.vocabDays[migrationDay];
+if(dayRecord&&dayRecord.ids.some(retiredSample)){
+  dayRecord.ids=dayRecord.ids.filter(id=>!retiredSample(id));removedSamples=true;
+}
+if(removedSamples){try{localStorage.setItem(KEY,JSON.stringify(state));}catch{storageError=true;}}
 const $=q=>document.querySelector(q);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>new Date().toLocaleDateString("sv-SE");
