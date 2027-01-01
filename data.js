@@ -19,7 +19,30 @@ const SEED_WORDS = [
 ["Medien","die Quelle","zdroj","Man sollte die Quelle einer Nachricht überprüfen.","die Quellen"],
 ["Kunst","das Kunstwerk","umělecké dílo","Dieses Kunstwerk gefällt mir besonders gut.","die Kunstwerke"],
 ["Kunst","ausdrücken","vyjádřit","Durch Musik kann man Gefühle ausdrücken.",""]
-].map(([topic,de,cs,example,plural],i)=>({id:"v"+(i+1),topic,de,cs,example,plural}));
+].map(([topic,de,cs,example,plural],i)=>{
+  const id="v"+(i+1);
+  const verbs={
+    v3:["vermied","hat vermieden"],
+    v5:["bewarb sich","hat sich beworben"],
+    v9:["trug bei","hat beigetragen"],
+    v15:["unterhielt sich","hat sich unterhalten"],
+    v17:["beeinflusste","hat beeinflusst"],
+    v20:["drückte aus","hat ausgedrückt"]
+  };
+  if(verbs[id]) return {id,topic,de,cs,example,pos:"verb",preterite:verbs[id][0],perfect:verbs[id][1]};
+  if(id==="v11") return {id,topic,de,cs,example,pos:"adjective"};
+  const [article,...rest]=de.split(" ");
+  return {id,topic,de,cs,example,pos:"noun",article,lemma:rest.join(" "),plural:plural||"— (běžně bez plurálu)"};
+});
+const WORD_TYPES = [
+  ["noun","Substantive","Podstatná jména"],["verb","Verben","Slovesa"],
+  ["adjective","Adjektive","Přídavná jména"],["adverb","Adverbien","Příslovce"],
+  ["pronoun","Pronomen","Zájmena"],["preposition","Präpositionen","Předložky"],
+  ["conjunction","Konjunktionen","Spojky"],["numeral","Numerale","Číslovky"],
+  ["article","Artikel","Členy"],["particle","Partikeln","Částice"],
+  ["phrase","Wendungen","Ustálená spojení"],["unclassified","Nicht zugeordnet","Nezařazená"]
+];
+const TOPIC_LABELS={Alltag:"Každodenní život",Bildung:"Vzdělávání",Gesellschaft:"Společnost",Kunst:"Umění a kultura",Medien:"Média",Umwelt:"Životní prostředí",Verkehr:"Doprava",Arbeit:"Práce a kariéra",Gesundheit:"Zdraví",Reisen:"Cestování",Wohnen:"Bydlení",Wirtschaft:"Ekonomika",Technologie:"Technologie",Beziehungen:"Vztahy",Freizeit:"Volný čas",Politik:"Politika",Gefühle:"Pocity a osobnost",Allgemein:"Obecná slovní zásoba"};
 const GRAMMAR = [
 {id:"cases",title:"Pády a členy",desc:"Nominativ, Akkusativ, Dativ, Genitiv",rule:"Nominativ označuje podmět, akuzativ často přímý předmět, dativ nepřímý předmět a genitiv především vlastnictví. Některé předložky vždy vyžadují určitý pád: mit + dativ, für + akuzativ.",questions:[
 ["Ich fahre mit ___ Zug.","dem",["den","der"],"Mit se pojí s dativem: der Zug → dem Zug."],
