@@ -19,3 +19,6 @@ V Settings → Pages zvol nasazení z větve main, adresář / (root).
 
 ## Další vývoj
 Rozšíření témat, import/export slovíček, synchronizace mezi zařízeními přes databázi, později AI (serverová integrace, nikdy API klíč ve veřejném klientu).
+
+### Wortschatz
+Slovní druh → výběr jednoho či více témat → prohledávatelný slovník s řazením a stránkováním. Kartičky respektují aktuální výběr. Režim Wortformen se zaměřuje na člen/plurál nebo Präteritum/Perfekt. Vlastní záznamy mají podle slovního druhu povinné tvary; u podstatných jmen bez běžného plurálu se uvádí výslovná poznámka. Původní ID slovíček a klíč lokálního úložiště zůstávají stejné.
