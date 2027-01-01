@@ -5,7 +5,7 @@ Osobní webová studovna pro komplexní přehled němčiny a přípravu na Goeth
 ## Architektura
 - `index.html`: sémantická kostra a navigace.
 - `style.css`: responzivní akademický design.
-- `data.js`: výchozí slovíčka, gramatické lekce a maturitní témata.
+- `data.js`: výchozí slovíčka, gramatické lekce a příprava na Goethe.
 - `app.js`: navigace, kartičky, plánování opakování, cvičení, chyby a ukládání.
 - `localStorage`: osobní data výhradně v konkrétním prohlížeči. Nejsou součástí veřejného repozitáře.
 
