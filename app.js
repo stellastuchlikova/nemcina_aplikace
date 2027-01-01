@@ -371,18 +371,84 @@ function nextCourseQuestion(id,refresh=true){
   }
   state.courseProgress[id]=c;save();syncDailyProgress();if(refresh){render();if(id!=="gender")$("#course-answer")?.focus({preventScroll:true});}
 }
+// Translation assistance is deliberately scoped to grammar, never vocabulary.
+function exerciseTranslation(word){
+  const token=String(word).normalize("NFC"),lower=token.toLocaleLowerCase("de");
+  const direct=EXERCISE_TRANSLATIONS.get(token);if(direct)return direct;
+  const matches=new Set();
+  for(const entry of words()){
+    const candidates=[entry.de,entry.lemma];
+    if(entry.pos==="noun"){
+      candidates.push(String(entry.de||"").replace(/^(der|die|das) /,""),String(entry.plural||"").replace(/^die /,"").replace(/\s*\(.*\)$/,""));
+    }else if(entry.pos==="verb"){
+      candidates.push(entry.preterite,String(entry.perfect||"").replace(/^(hat|ist) /,""));
+    }
+    if(candidates.some(value=>value===token||value===lower))matches.add(entry.cs);
+  }
+  if(matches.size)return [...matches].join("; ");
+  return EXERCISE_TRANSLATIONS.get(lower)||null;
+}
+const glossaryToken=/[\p{L}\p{M}]+/gu;
+function translationButton(word,label=word,option=false){
+  const tokens=String(word).match(glossaryToken)||[];
+  const items=tokens.map(token=>{
+    const translation=exerciseTranslation(token);
+    return `<span class="translation-entry"><strong lang="de">${esc(token)}</strong><span>${translation?esc(translation):`Překlad zatím není v místním slovníku. <a href="https://slovnik.seznam.cz/preklad/nemecky_cesky/${encodeURIComponent(token)}" target="_blank" rel="noopener noreferrer">Vyhledat ve slovníku ↗</a>`}</span></span>`;
+  }).join("");
+  return `<span class="word-lookup"><button type="button" class="translation-word${option?" option-lookup":""}" data-action="translate-word" aria-expanded="false" aria-label="Přeložit: ${esc(word)}" title="Přeložit">${esc(label)}</button><span class="translation-popover" hidden>${items}</span></span>`;
+}
+function translatedText(value,mode="known"){
+  // Parenthetical Czech hints in exercise prompts are not German words.
+  const text=String(value??"");
+  let result="",last=0;
+  for(const match of text.matchAll(/\([^)]*\)|[\p{L}\p{M}]+/gu)){
+    result+=esc(text.slice(last,match.index));const token=match[0];
+    if(token.startsWith("(")){
+      const inner=token.slice(1,-1);
+      const czechHint=mode==="gender"||/[áčďéěíňóřšťúůýž]/i.test(inner)||/^(?:ano\/ne|kde|v |do |už |uvnitř)/i.test(inner);
+      result+=czechHint?esc(token):"("+translatedText(inner,"known")+")";
+    }else{
+      const meta=/^(?:Sg|Pl|poss|reflexiv)$/i.test(token);
+      const czech=/[áčďéěíňóřšťúůýž]/i.test(token)||/^(?:bez|plurálu|množného|čísla)$/i.test(token);
+      result+=!meta&&!czech&&(exerciseTranslation(token)||mode!=="known")?translationButton(token):esc(token);
+    }
+    last=match.index+token.length;
+  }
+  return result+esc(text.slice(last));
+}
+function translationChoice(button,word){
+  return `<div class="translated-option">${button}${translationButton(word,"Přeložit",true)}</div>`;
+}
+function closeWordTranslations(except=null){
+  for(const button of document.querySelectorAll('.translation-word[aria-expanded="true"]')){
+    if(button===except)continue;
+    button.setAttribute("aria-expanded","false");
+    if(button.nextElementSibling)button.nextElementSibling.hidden=true;
+  }
+}
+function toggleWordTranslation(button){
+  const popup=button.nextElementSibling;if(!popup)return;
+  const show=popup.hidden;closeWordTranslations(button);
+  button.setAttribute("aria-expanded",String(show));popup.hidden=!show;
+  if(show&&typeof popup.getBoundingClientRect==="function"){
+    const anchor=button.getBoundingClientRect(),box=popup.getBoundingClientRect();
+    const left=Math.max(8,Math.min(anchor.left,window.innerWidth-box.width-8));
+    const top=anchor.bottom+box.height+10>window.innerHeight?Math.max(8,anchor.top-box.height-8):anchor.bottom+8;
+    popup.style.left=left+"px";popup.style.top=top+"px";
+  }
+}
 function grammarCourseView(id){
   const data=GRAMMAR_COURSES[id],c=courseState(id),r=c.round;
   const blocked=!courseAccess(id)||page==="train"&&(!completedMixed(weeklyDay().basics)||weekInfo().day===7&&!c.passed);
-  const rules=data.theory.map(([title,text])=>`<article><h3>${esc(title)}</h3><p>${esc(text)}</p></article>`).join("");
+  const rules=data.theory.map(([title,text])=>`<article><h3>${esc(title)}</h3><p>${translatedText(text)}</p></article>`).join("");
   const header=`<div class="vocab-heading"><div><p class="eyebrow">Deutsch. / Grammatik</p><h1>${esc(data.title)}</h1></div>${btn(page==="train"?"← Trénink":"← Přehled","course-back","secondary")}</div>
   <div class="course-phase-strip">${[["theory","Teorie"],["practice","Procvičování"],["test","Test"],["review","Opakování"]].map(([key,label])=>`<span class="${c.phase===key?"current":""}">${label}</span>`).join("")}</div>`;
   if(r){
     const qId=r.queue[r.index],q=courseQuestions(id,r.kind)[qId],f=r.feedback;
     const prompt=data.instruction|| (id==="plural"?"Napiš množné číslo včetně die": "Vyber správný člen v nominativu");
-    return header+`<section class="panel training-card course-quiz"><div class="section-title"><span class="muted">${r.kind==="practice"?"Übungen":r.kind==="test"?"Test":"Wiederholung"}</span><span>${r.correctIds.length} / ${r.initial} vyřešeno</span></div>${progress(r.correctIds.length,r.initial)}<div class="writing-prompt"><span class="eyebrow">${prompt}</span><h2 lang="de">${esc(q[0])}</h2></div>
-    ${f?`<div class="feedback ${f.correct?"":"error"}" role="status"><strong>${f.correct?"Richtig!":"Správně: "+esc(q[1])}</strong><p>${esc(q[2])}</p>${!f.correct?"<p>K této otázce se ještě vrátíš.</p>":""}</div><div class="actions"><button type="button" class="btn" id="course-next" data-action="course-next">Pokračovat →</button></div>`:
-    id==="gender"?`<div class="options course-options">${["der","die","das"].map(a=>`<button class="option" data-action="course-answer" data-answer="${a}">${a}</button>`).join("")}</div>`:`<form id="course-form" class="writing-form"><label>${id==="plural"?"Plural":"Odpověď"}<input id="course-answer" name="answer" lang="de" autocomplete="off" autocapitalize="off" spellcheck="false" required placeholder="${id==="plural"?"die …":"Doplň chybějící tvar…"}"></label><div class="writing-characters">${["ä","ö","ü","ß","Ä","Ö","Ü"].map(ch=>`<button type="button" class="text-btn" data-action="course-char" data-char="${ch}">${ch}</button>`).join("")}</div>${id==="plural"?'<p class="muted">Pokud běžný plurál není, napiš „bez plurálu“.</p>':""}<div class="actions"><button class="btn" type="submit">Zkontrolovat</button></div></form>`}
+    return header+`<section class="panel training-card course-quiz"><div class="section-title"><span class="muted">${r.kind==="practice"?"Übungen":r.kind==="test"?"Test":"Wiederholung"}</span><span>${r.correctIds.length} / ${r.initial} vyřešeno</span></div>${progress(r.correctIds.length,r.initial)}<div class="writing-prompt"><span class="eyebrow">${translatedText(prompt)}</span><h2 lang="de">${translatedText(q[0],id==="gender"?"gender":"german")}</h2></div>
+    ${f?`<div class="feedback ${f.correct?"":"error"}" role="status"><strong>${f.correct?"Richtig!":"Správně: "+translatedText(q[1],"german")}</strong><p>${translatedText(q[2])}</p>${!f.correct?"<p>K této otázce se ještě vrátíš.</p>":""}</div><div class="actions"><button type="button" class="btn" id="course-next" data-action="course-next">Pokračovat →</button></div>`:
+    id==="gender"?`<div class="options course-options">${["der","die","das"].map(a=>translationChoice(`<button class="option" data-action="course-answer" data-answer="${a}">${a}</button>`,a)).join("")}</div>`:`<form id="course-form" class="writing-form"><label>${id==="plural"?"Plural":"Odpověď"}<input id="course-answer" name="answer" lang="de" autocomplete="off" autocapitalize="off" spellcheck="false" required placeholder="${id==="plural"?"die …":"Doplň chybějící tvar…"}"></label><div class="writing-characters">${["ä","ö","ü","ß","Ä","Ö","Ü"].map(ch=>`<button type="button" class="text-btn" data-action="course-char" data-char="${ch}">${ch}</button>`).join("")}</div>${id==="plural"?'<p class="muted">Pokud běžný plurál není, napiš „bez plurálu“.</p>':""}<div class="actions"><button class="btn" type="submit">Zkontrolovat</button></div></form>`}
     </section>`;
   }
   if(blocked&&!r)return header+`<section class="panel course-theory"><p class="notice">${page==="train"&&!completedMixed(weeklyDay().basics)?"Nejdřív dokonči dnešní gramatické základy.":page==="train"&&weekInfo().day===7&&!c.passed?"Sedmý den je určen pouze k opakování.":dueCourses().length?"Nejdřív dokonči splatná opakování.":"Tato kapitola se odemkne po úspěšném testu předchozích kapitol."}</p><h2>Pravidla</h2>${rules}<div class="actions">${btn("Zpět","course-back","secondary")}</div></section>`;
@@ -396,7 +462,7 @@ function grammar(){if(courseId)return grammarCourseView(courseId);if(!lesson){
   <div class="grammar-roadmap">${GRAMMAR_PLAN.map(group=>`<section class="panel grammar-group"><div class="section-title"><div><p class="eyebrow">${group.month}</p><h2>${group.level}</h2></div><span class="muted">${group.items.filter(([id])=>courseState(id).reviewStage>=3).length} / ${group.items.length}</span></div><div class="grammar-list">${group.items.map(([id,title])=>{const label=courseLabel(id);return `<div class="grammar-row"><div><span>${title}</span>${state.grammarStatus[id]==="mastered"&&!courseState(id).passed?`<small class="muted">Předchozí sebehodnocení: zvládnuto</small>`:""}</div>${courseViewAccess(id)?`<button type="button" class="course-status ${courseAccess(id)?"available":"preview"}" data-action="course-open" data-id="${id}" aria-label="${esc(title)}: ${label}">${label} <span aria-hidden="true">→</span></button>`:`<span class="course-status">${label}</span>`}</div>`;}).join("")}</div></section>`).join("")}</div>
   <p class="notice grammar-plan-note">Teorie → všechny úlohy správně → test alespoň 85 % na první pokus a oprava všech chyb → plánovaná opakování. Další kapitoly doplníme postupně.</p>
   <details class="panel old-grammar"><summary>Dosavadní cvičení (${GRAMMAR.length})</summary><div class="topic-grid">${GRAMMAR.map(g=>`<button class="panel" data-action="lesson" data-id="${g.id}"><h3>${g.title}</h3><p class="muted">${g.questions.length} cvičení · ${state.finished[g.id]?"Procvičeno":"Začít →"}</p></button>`).join("")}</div></details>`;
-}if(index>=lesson.questions.length)return intro("Geschafft!","Lekci máš za sebou.")+`<div class="panel"><h2>${sessionCorrect} / ${lesson.questions.length} správně</h2><p class="muted">Chybné odpovědi najdeš v sekci Moje chyby.</p><div class="actions">${btn("Další lekce","grammar-back")}</div></div>`;const q=lesson.questions[index];return intro(lesson.title,lesson.desc)+`<div class="panel"><h3>Pravidlo</h3><p>${esc(lesson.rule)}</p></div><div class="panel"><div class="section-title"><span>Otázka ${index+1} / ${lesson.questions.length}</span><span>${sessionCorrect} správně</span></div>${progress(index,lesson.questions.length)}<div class="question" lang="de">${esc(q[0])}</div><div class="options">${options(q).map(o=>`<button class="option ${answer!==null?(o===q[1]?"correct":o===answer?"wrong":""):""}" data-action="grammar-answer" data-answer="${esc(o)}" ${answer!==null?"disabled":""}>${esc(o)}</button>`).join("")}</div>${answer!==null?`<div class="feedback ${answer===q[1]?"":"error"}"><strong>${answer===q[1]?"Richtig!":"Správně: "+esc(q[1])}</strong><p>${esc(q[3])}</p></div><div class="actions">${btn("Pokračovat","grammar-next")}</div>`:""}<div class="actions">${btn("Zpět k lekcím","grammar-back","secondary small")}</div></div>`;}
+}if(index>=lesson.questions.length)return intro("Geschafft!","Lekci máš za sebou.")+`<div class="panel"><h2>${sessionCorrect} / ${lesson.questions.length} správně</h2><p class="muted">Chybné odpovědi najdeš v sekci Moje chyby.</p><div class="actions">${btn("Další lekce","grammar-back")}</div></div>`;const q=lesson.questions[index];return intro(lesson.title,lesson.desc)+`<div class="panel"><h3>Pravidlo</h3><p>${translatedText(lesson.rule)}</p></div><div class="panel"><div class="section-title"><span>Otázka ${index+1} / ${lesson.questions.length}</span><span>${sessionCorrect} správně</span></div>${progress(index,lesson.questions.length)}<div class="question" lang="de">${translatedText(q[0],"german")}</div><div class="options">${options(q).map(o=>translationChoice(`<button class="option ${answer!==null?(o===q[1]?"correct":o===answer?"wrong":""):""}" data-action="grammar-answer" data-answer="${esc(o)}" ${answer!==null?"disabled":""}>${esc(o)}</button>`,o)).join("")}</div>${answer!==null?`<div class="feedback ${answer===q[1]?"":"error"}"><strong>${answer===q[1]?"Richtig!":"Správně: "+translatedText(q[1],"german")}</strong><p>${translatedText(q[3])}</p></div><div class="actions">${btn("Pokračovat","grammar-next")}</div>`:""}<div class="actions">${btn("Zpět k lekcím","grammar-back","secondary small")}</div></div>`;}
 function wordCount(value){return String(value||"").trim().split(/\s+/).filter(Boolean).length;}
 function goethe(){
   if(goetheTask){
@@ -408,7 +474,7 @@ function goethe(){
   }
   return intro("Goethe-Zertifikat","Příprava podle formátu dodaných modelových testů.")+`<div class="toolbar" aria-label="Úroveň">${["B1","B2"].map(level=>`<button class="tab ${goetheLevel===level?"active":""}" data-action="goethe-level" data-level="${level}" aria-pressed="${goetheLevel===level}">${level}</button>`).join("")}</div><div class="topic-grid goethe-modules">${GOETHE_FORMAT[goetheLevel].map(([title,time,desc])=>`<section class="panel"><div class="section-title"><h3>${title}</h3><span class="muted">${time}</span></div><p>${desc}</p><p class="notice">${title==="Schreiben"?"Cvičení níže":"Zatím přehled formátu"}</p></section>`).join("")}</div><section class="panel"><h2>Schreiben · Übungsaufgaben</h2><p class="muted">Vlastní cvičná zadání, nikoli oficiální testy.</p>${GOETHE_WRITING[goetheLevel].map(([id,title,limit,minutes])=>`<div class="word-row"><div><strong>${title}</strong><p>${limit} · ${minutes} min · ${state.notes[id]?.trim()?"Rozepsáno":"Nové"}</p></div><button class="btn secondary small" data-action="goethe-open" data-id="${id}">${state.notes[id]?.trim()?"Pokračovat":"Začít"}</button></div>`).join("")}</section>`;
 }
-function mistakeView(){if(retry){return intro("Druhá šance","Zkus si vybavit správnou odpověď.")+`<div class="panel"><p class="muted">${retry.type==="vocab"?"Přelož slovíčko":"Doplň větu"}</p><h2 class="question">${esc(retry.prompt)}</h2>${retry.type==="grammar"?`<div class="options">${retry.options.map(o=>`<button class="option" data-action="retry-choice" data-answer="${esc(o)}" ${retryAnswer!==null?"disabled":""}>${esc(o)}</button>`).join("")}</div>`:retryAnswer===null?btn("Ukázat překlad","retry-reveal"):""}${retryAnswer!==null?`<div class="feedback"><strong>${esc(retry.answer)}</strong><p>${esc(retry.explanation)}</p></div><div class="actions">${retry.type==="vocab"?btn("Už umím","retry-good")+btn("Ještě neumím","retry-bad","secondary"):btn("Zpět k chybám","retry-back")}</div>`:""}<div class="actions">${btn("Zpět","retry-back","secondary small")}</div></div>`;}
+function mistakeView(){if(retry){return intro("Druhá šance","Zkus si vybavit správnou odpověď.")+`<div class="panel"><p class="muted">${retry.type==="vocab"?"Přelož slovíčko":"Doplň větu"}</p><h2 class="question">${retry.type==="vocab"?esc(retry.prompt):translatedText(retry.prompt,"german")}</h2>${retry.type==="grammar"?`<div class="options">${retry.options.map(o=>translationChoice(`<button class="option" data-action="retry-choice" data-answer="${esc(o)}" ${retryAnswer!==null?"disabled":""}>${esc(o)}</button>`,o)).join("")}</div>`:retryAnswer===null?btn("Ukázat překlad","retry-reveal"):""}${retryAnswer!==null?`<div class="feedback"><strong>${retry.type==="vocab"?esc(retry.answer):translatedText(retry.answer,"german")}</strong><p>${retry.type==="vocab"?esc(retry.explanation):translatedText(retry.explanation)}</p></div><div class="actions">${retry.type==="vocab"?btn("Už umím","retry-good")+btn("Ještě neumím","retry-bad","secondary"):btn("Zpět k chybám","retry-back")}</div>`:""}<div class="actions">${btn("Zpět","retry-back","secondary small")}</div></div>`;}
 return intro("Moje chyby","Místo pro všechno, co je potřeba zopakovat. Správná oprava chybu odstraní.")+`<div class="panel">${mistakes().length?mistakes().map(m=>`<div class="word-row"><div><strong>${esc(m.prompt)}</strong><p>${m.type==="vocab"?"Slovní zásoba":"Gramatika"} · ${m.count}× chyba</p></div><button class="btn small secondary" data-action="${m.type==="course"?"course-mistake":"retry"}" data-id="${esc(m.type==="course"?m.course:m.id)}">Procvičit</button></div>`).join(""):"<div class='empty'><h2>Alles in Ordnung.</h2><p>Zatím tu nemáš žádné chyby. Začni procvičovat slovíčka nebo gramatiku.</p></div>"}</div>`;}
 let trackLast=Date.now(),lastInteraction=trackLast,trackingActive=false,clockDate=today();
 function isActivePractice(){
@@ -587,8 +653,8 @@ function mixedView(){
   const r=mixedRound(mixedMode),title=mixedMode==="basics"?"Grammatik · Grundlagen":"Wochenwiederholung";
   if(r.done)return intro("Geschafft!",title+" · všechny úlohy jsou správně.")+ `<section class="panel finish-card"><h2>${r.initial} / ${r.initial} vyřešeno</h2><p class="muted">${r.errors.length} úloh vyžadovalo opravu.</p><div class="actions">${btn("Zpět na denní plán","mixed-back")}</div></section>`;
   const ref=r.queue[r.index],q=mixedQuestion(ref),id=ref.split(":")[0],f=r.feedback;
-  return `<div class="vocab-heading"><div><p class="eyebrow">Deutsch. / Grammatik</p><h1>${title}</h1></div>${btn("← Trénink","mixed-back","secondary")}</div><section class="panel training-card course-quiz"><div class="section-title"><span class="muted">${esc(GRAMMAR_COURSES[id].title)}</span><span>${r.correct.length} / ${r.initial} vyřešeno</span></div>${progress(r.correct.length,r.initial)}<div class="writing-prompt"><span class="eyebrow">${esc(GRAMMAR_COURSES[id].instruction||(id==="plural"?"Napiš množné číslo včetně die":"Vyber správný člen"))}</span><h2 lang="de">${esc(q[0])}</h2></div>
-  ${f?`<div class="feedback ${f.correct?"":"error"}"><strong>${f.correct?"Richtig!":"Správně: "+esc(q[1])}</strong><p>${esc(q[2])}</p>${f.correct?"":"<p>Tato úloha se vrátí na konci.</p>"}</div><div class="actions"><button class="btn" id="mixed-next" data-action="mixed-next">Pokračovat →</button></div>`:id==="gender"?`<div class="options course-options">${["der","die","das"].map(a=>`<button class="option" data-action="mixed-answer" data-answer="${a}">${a}</button>`).join("")}</div>`:`<form id="mixed-form" class="writing-form"><label>Odpověď<input id="mixed-answer" name="answer" lang="de" autocomplete="off" spellcheck="false" required></label><div class="writing-characters">${["ä","ö","ü","ß","Ä","Ö","Ü"].map(ch=>`<button type="button" class="text-btn" data-action="mixed-char" data-char="${ch}">${ch}</button>`).join("")}</div><button class="btn" type="submit">Zkontrolovat</button></form>`}</section>`;
+  return `<div class="vocab-heading"><div><p class="eyebrow">Deutsch. / Grammatik</p><h1>${title}</h1></div>${btn("← Trénink","mixed-back","secondary")}</div><section class="panel training-card course-quiz"><div class="section-title"><span class="muted">${esc(GRAMMAR_COURSES[id].title)}</span><span>${r.correct.length} / ${r.initial} vyřešeno</span></div>${progress(r.correct.length,r.initial)}<div class="writing-prompt"><span class="eyebrow">${esc(GRAMMAR_COURSES[id].instruction||(id==="plural"?"Napiš množné číslo včetně die":"Vyber správný člen"))}</span><h2 lang="de">${translatedText(q[0],id==="gender"?"gender":"german")}</h2></div>
+  ${f?`<div class="feedback ${f.correct?"":"error"}"><strong>${f.correct?"Richtig!":"Správně: "+translatedText(q[1],"german")}</strong><p>${translatedText(q[2])}</p>${f.correct?"":"<p>Tato úloha se vrátí na konci.</p>"}</div><div class="actions"><button class="btn" id="mixed-next" data-action="mixed-next">Pokračovat →</button></div>`:id==="gender"?`<div class="options course-options">${["der","die","das"].map(a=>translationChoice(`<button class="option" data-action="mixed-answer" data-answer="${a}">${a}</button>`,a)).join("")}</div>`:`<form id="mixed-form" class="writing-form"><label>Odpověď<input id="mixed-answer" name="answer" lang="de" autocomplete="off" spellcheck="false" required></label><div class="writing-characters">${["ä","ö","ü","ß","Ä","Ö","Ü"].map(ch=>`<button type="button" class="text-btn" data-action="mixed-char" data-char="${ch}">${ch}</button>`).join("")}</div><button class="btn" type="submit">Zkontrolovat</button></form>`}</section>`;
 }
 // Completion is derived from actual persisted exercise results, not from opening the dashboard.
 function completedMixed(round){return !!round&&(round.done||round.initial>0&&round.correct.length>=round.initial);}
@@ -692,7 +758,8 @@ function dailyTraining(){
 function render(){flushActivityClock();syncDailyProgress();const allowed=["home","train","vocab","grammar","mistakes"];const route=location.hash.slice(1);page=route==="vocab-daily"?"train":allowed.includes(route)?route:"home";if(page==="vocab")vocabArea=route==="vocab-daily"?"daily":"library";$("#breadcrumb").textContent=titles[page];document.querySelectorAll("nav a").forEach(a=>{const active=a.dataset.page===page&&(!a.dataset.area||a.dataset.area===vocabArea);a.classList.toggle("active",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});const subnav=$("#vocab-subnav");if(subnav)subnav.hidden=page!=="vocab";view.innerHTML=(storageError?"<div class='storage-warning'>Ukládání v tomto prohlížeči není dostupné. Změny mohou po obnovení zmizet.</div>":"")+({home,train:dailyTraining,vocab,grammar,mistakes:mistakeView}[page])();updateNav();trackingActive=isActivePractice();}
 function startCards(isDue){weeklySessionDay=null;queue=trainingSelection().filter(w=>!isDue||due(w));if(!queue.length){const message=$("#study-message");if(message)message.textContent="Ve výběru nejsou vhodná slovíčka. Změň filtr nebo druh procvičování.";return;}index=0;flipped=false;sessionCorrect=0;sessionArea="library";sessionMethod=libraryMethod();writingResult=null;direction=libraryDirection();mode="study";render();window.scrollTo(0,0);focusWriting();}
 window.addEventListener("hashchange",()=>{settleFinishedQuiz();if(mode==="study"&&sessionMethod==="writing")finishWriting();mode="list";weeklySessionDay=null;mixedMode=null;lesson=null;courseId=(location.hash==="#grammar"||location.hash==="#train")&&pendingCourseId&&courseViewAccess(pendingCourseId)?pendingCourseId:null;pendingCourseId=null;goetheTask=null;retry=null;pos="all";practiceOpen=false;query="";knowledgeFilter="all";listPage=1;editingWord=null;render();window.scrollTo(0,0);});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(!b)return;const a=b.dataset.action;if(a==="quick"){window.quickStart=true;return;}e.preventDefault();switch(a){
+document.addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(!b){if(!e.target.closest(".word-lookup"))closeWordTranslations();return;}if(b.dataset.action!=="translate-word")closeWordTranslations();const a=b.dataset.action;if(a==="quick"){window.quickStart=true;return;}e.preventDefault();switch(a){
+case "translate-word":toggleWordTranslation(b);return;
 case "activity-today":activityDate=null;break;
 case "list":if(mode==="study"&&sessionMethod==="writing")finishWriting();practiceOpen=false;mode="list";weeklySessionDay=null;editingWord=null;break;
 case "train-vocab":startWeeklyVocabulary();return;
@@ -744,6 +811,9 @@ case "retry-good":case "retry-bad":{const w=words().find(w=>w.id===retry.id);if(
 default:return;
 }render();});
 function refreshWordlist(){const list=$("#wordlist");if(list)list.innerHTML=wordlist();const count=$("#list-count");if(count)count.textContent=filtered().length+" slovíček";const training=$("#selection-count");if(training)training.textContent=trainingSelection().length+" slovíček ve výběru";}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeWordTranslations();});
+window.addEventListener("resize",()=>closeWordTranslations());
+window.addEventListener("scroll",()=>closeWordTranslations(),{passive:true});
 document.addEventListener("focusin",e=>{if((["translation-answer","plural-answer","preterite-answer","perfect-answer"].includes(e.target.id))&&e.target.lang==="de")writingInputTarget="#"+e.target.id;});
 document.addEventListener("change",e=>{
   if(e.target.id==="goal-date"){if(validDate(e.target.value)){state.targetDate=e.target.value;save();}render();return;}
