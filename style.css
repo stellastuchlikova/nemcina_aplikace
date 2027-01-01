@@ -221,3 +221,23 @@ button.course-status:focus-visible{outline:2px solid var(--green);outline-offset
 .daily-requirement{font-weight:600;color:var(--green)}
 .course-theory summary{cursor:pointer;font-weight:650;color:var(--green)}
 @media(max-width:480px){.daily-plan-heading{align-items:flex-start;flex-wrap:wrap}.grammar-daily-step{flex-wrap:wrap}.grammar-daily-step>div{flex:1 1 160px}.grammar-daily-step .btn{white-space:normal}}
+
+/* Contextual translation assistance, scoped to grammar exercise markup. */
+.word-lookup{position:relative;display:inline-block;max-width:100%;vertical-align:baseline}
+.translation-word{appearance:none;display:inline;border:0;border-bottom:1px dotted transparent;background:transparent;color:inherit;font:inherit;line-height:inherit;letter-spacing:inherit;padding:0;cursor:help;border-radius:2px;text-align:inherit}
+.translation-word:hover,.translation-word:focus-visible,.translation-word[aria-expanded="true"]{border-bottom-color:currentColor;background:#dce7d7;outline:none}
+.translation-word:focus-visible{outline:2px solid #6f9076;outline-offset:2px}
+.translation-popover[hidden]{display:none}
+.translation-popover{position:fixed;z-index:1000;display:grid;gap:8px;width:max-content;max-width:min(300px,calc(100vw - 16px));max-height:60vh;overflow:auto;padding:12px 15px;border:1px solid #c0cdbb;border-radius:7px;box-shadow:0 6px 26px #24392e26;background:var(--surface);color:var(--ink);font:400 15px/1.45 system-ui,sans-serif;letter-spacing:normal;text-align:left;text-transform:none;white-space:normal}
+.translation-entry{display:grid;gap:2px;overflow-wrap:anywhere}
+.translation-entry strong{font-weight:650;color:var(--green)}
+.translation-entry a{text-decoration:underline}
+.translated-option{display:grid;gap:4px;min-width:0}
+.translated-option>.option{width:100%;min-width:0}
+.translated-option>.word-lookup{justify-self:center}
+.translation-word.option-lookup{font:500 12px/1.5 system-ui,sans-serif;color:var(--muted);padding:3px 6px;border-bottom-color:#b9cbb4}
+@media(hover:hover){
+  .translation-word:not(.option-lookup)[aria-expanded="false"]:hover::after{
+    content:"Přeložit";position:absolute;z-index:20;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);padding:4px 8px;border-radius:4px;background:var(--green);color:white;font:500 11px/1.3 system-ui,sans-serif;letter-spacing:normal;white-space:nowrap;pointer-events:none
+  }
+}
