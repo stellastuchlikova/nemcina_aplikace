@@ -29,3 +29,7 @@ Přehled umožňuje otevřít teorii i u uzamčených kapitol; testy zůstávaj�
 
 ### Testy
 `node --check app.js && node --check data.js && node --test tests/grammar-progress.test.cjs` (Node.js 18+). Aplikace nemá build krok ani nakonfigurovaný lint; jde o statické HTML/CSS/JS.
+
+
+### Překlad slov v gramatice
+V gramatických zadáních a zpětné vazbě lze kliknout nebo klávesnicí otevřít překlad slova. U možností výběru je překlad oddělený od označení odpovědi. Slovníček `translations.js` obsahuje české významy pro všechna aktuální zadání a odpovědi; doplňují jej osobní a výchozí slovíčka. Jde o lexikální nápovědu, nikoli překlad celé věty. Nové výrazy bez lokálního překladu nabídnou odkaz do externího slovníku; aplikace externí službu sama nekontaktuje. Při doplnění gramatické kapitoly rozšiř slovníček a spusť testy. Trénink slovní zásoby zůstává bez této nápovědy.
