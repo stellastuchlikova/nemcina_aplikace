@@ -344,3 +344,172 @@ const GRAMMAR_COURSES={
     ]
   }
 };
+
+// Targeted original exercises, selected from recurring types of learner errors.
+Object.assign(GRAMMAR_COURSES,{
+  cases:{
+    title:"Skloňování členů",instruction:"Doplň pouze chybějící člen nebo jeho tvar.",
+    theory:[
+      ["Nominativ","Podmět: der / die / das / die; ein / eine / ein. Příklad: Der Film beginnt."],
+      ["Akkusativ","Přímý předmět: den / die / das / die; einen / eine / ein. Příklad: Ich sehe den Film."],
+      ["Dativ","Nepřímý předmět a některé předložky: dem / der / dem / den; einem / einer / einem. V plurálu obvykle přidáváme -n k podstatnému jménu: mit den Freunden."],
+      ["Genitiv","Přivlastnění a předložky jako während: des / der / des / der. Maskulina a neutra obvykle dostanou -(e)s: während des Unterrichts."],
+      ["Postup","Urči rod a číslo, najdi sloveso či předložku, urči pád a až poté vyber tvar členu. Stejně skloňujeme kein a přivlastňovací členy jako ein."]
+    ],
+    practice:[
+      ["Ich kaufe ___ (der) Mantel.","den","Kaufen má předmět v akuzativu; der → den."],
+      ["Wir fahren mit ___ (die) Straßenbahn.","der","Mit vyžaduje dativ; die → der."],
+      ["Sie besucht ___ (ein) Museum.","ein","Museum je neutrum v akuzativu."],
+      ["Er hilft ___ (die) Nachbarin.","der","Helfen vyžaduje dativ; die Nachbarin → der Nachbarin."],
+      ["Ich brauche ___ (ein) neuen Laptop.","einen","Laptop je maskulinum v akuzativu."],
+      ["Das ist die Tür ___ (das) Hauses.","des","Genitiv neutra: des Hauses."],
+      ["Wir sprechen mit ___ (die, Pl.) Gästen.","den","Dativ plurálu: den Gästen."],
+      ["___ (der) Zug kommt gleich.","Der","Zug je podmět v nominativu."],
+      ["Ich habe ___ (kein) Termin.","keinen","Termin je maskulinum v akuzativu."],
+      ["Sie dankt ___ (ihr) Mutter.","ihrer","Danken vyžaduje dativ; femininum ihrer."],
+      ["Wegen ___ (der) Regens bleiben wir zu Hause.","des","Wegen v tomto standardním spojení vyžaduje genitiv."],
+      ["Wir geben ___ (ein) Kind ein Buch.","einem","Příjemce v dativu: einem Kind."]
+    ],
+    test:[
+      ["Er liest ___ (der) Artikel.","den","Lesen + akuzativ, maskulinum."],
+      ["Ich wohne bei ___ (ein) Freundin.","einer","Bei + dativ, femininum."],
+      ["Das Fahrrad ___ (der) Mannes ist neu.","des","Genitiv maskulina."],
+      ["Sie hat ___ (kein) Auto.","kein","Auto je neutrum v akuzativu."],
+      ["Wir folgen ___ (die, Pl.) Regeln.","den","Folgen + dativ plurálu."],
+      ["Ich schenke ___ (mein) Vater ein Buch.","meinem","Příjemce je v dativu."],
+      ["___ (die) Prüfung beginnt morgen.","Die","Podmět v nominativu, femininum."],
+      ["Das Angebot ___ (die) Firma ist interessant.","der","Genitiv feminina."],
+      ["Er nimmt ___ (ein) Regenschirm mit.","einen","Maskulinum v akuzativu."],
+      ["Wir warten auf ___ (der) Bus.","den","Warten auf + akuzativ."],
+      ["Sie fährt mit ___ (das) Fahrrad.","dem","Mit + dativ neutra."],
+      ["Die Lehrerin erklärt ___ (die, Pl.) Schülern die Aufgabe.","den","Příjemci v dativu plurálu."],
+      ["Ich besuche ___ (mein) Tante.","meine","Akuzativ feminina."],
+      ["Während ___ (die) Reise las ich viel.","der","Während + genitiv."],
+      ["___ (ein) guter Freund hört zu.","Ein","Nominativ maskulina."]
+    ]
+  },
+  adjectives:{
+    title:"Skloňování přídavných jmen",instruction:"Doplň celé přídavné jméno se správnou koncovkou.",
+    theory:[
+      ["Po určitém členu","Der gute Film, die gute Idee, das gute Buch; den guten Film, mit dem guten Film, die guten Bücher. Přídavné jméno má -e v nominativu singuláru a akuzativu feminina/neutra, jinak -en."],
+      ["Po ein, kein, mein","Ein guter Film, eine gute Idee, ein gutes Buch. Když člen neukazuje rod dostatečně, vyjadřuje jej koncovka přídavného jména. Akuzativ: einen guten Film. Dativ/genitiv: -en."],
+      ["Bez členu","Guter Kaffee, frische Milch, kaltes Wasser, neue Bücher. Dativ: mit gutem Kaffee, mit frischer Milch, mit kaltem Wasser, mit neuen Büchern. Genitiv maskulina/neutra má -en: wegen starken Regens."],
+      ["Plurál","Die/meine neuen Bücher; neue Bücher, viele neue Bücher; mit vielen neuen Büchern. Neuč se po viele vždy -e: koncovka závisí i na pádu."],
+      ["Pozor","Přísudkové přídavné jméno se neskloňuje: Der Film ist interessant. Před jménem potřebuje koncovku: ein interessanter Film."]
+    ],
+    practice:[
+      ["Der ___ (neu) Film beginnt.","neue","Určitý člen, nominativ maskulina."],
+      ["Ich sehe den ___ (neu) Film.","neuen","Určitý člen, akuzativ maskulina."],
+      ["Eine ___ (gut) Idee!","gute","Einova skupina, nominativ feminina."],
+      ["Wir brauchen ein ___ (groß) Zimmer.","großes","Einova skupina, akuzativ neutra."],
+      ["Mit einer ___ (nett) Kollegin.","netten","Dativ po einer → -en."],
+      ["Ich trinke ___ (kalt) Wasser.","kaltes","Bez členu, akuzativ neutra → -es."],
+      ["Wir treffen viele ___ (interessant) Menschen.","interessante","Akuzativ plurálu po viele → -e."],
+      ["Sie spricht mit ___ (jung) Leuten.","jungen","Bez členu, dativ plurálu → -en."],
+      ["Ein ___ (wichtig) Vorteil ist die Zeitersparnis.","wichtiger","Nominativ maskulina po ein → -er."],
+      ["Die ___ (öffentlich) Verkehrsmittel sind praktisch.","öffentlichen","Určitý člen, plurál → -en."],
+      ["Er kauft ___ (frisch) Brot.","frisches","Bez členu, akuzativ neutra."],
+      ["Wegen des ___ (stark) Windes.","starken","Genitiv po des → -en."]
+    ],
+    test:[
+      ["Das ___ (alt) Theater ist geschlossen.","alte","Určitý člen, nominativ neutra."],
+      ["Ich möchte einen ___ (ruhig) Platz.","ruhigen","Akuzativ maskulina po einen."],
+      ["Sie hat ein ___ (spannend) Buch gelesen.","spannendes","Akuzativ neutra po ein."],
+      ["Mit ___ (gut) Freunden macht Reisen Spaß.","guten","Dativ plurálu bez členu."],
+      ["Die ___ (gleich) Fragen kommen wieder.","gleichen","Určitý člen, plurál."],
+      ["Wir suchen eine ___ (günstig) Wohnung.","günstige","Akuzativ feminina po eine."],
+      ["Er isst gern ___ (frisch) Obst.","frisches","Akuzativ neutra bez členu."],
+      ["Ein ___ (groß) Problem bleibt ungelöst.","großes","Nominativ neutra po ein."],
+      ["Mit dem ___ (schnell) Zug dauert es eine Stunde.","schnellen","Dativ nach dem → -en."],
+      ["Ich habe viele ___ (neu) Wörter gelernt.","neue","Akuzativ plurálu po viele."],
+      ["Wegen ___ (schlecht) Wetters fällt das Spiel aus.","schlechten","Genitiv neutra bez členu → -en."],
+      ["Sie arbeitet in einer ___ (modern) Bibliothek.","modernen","Dativ feminina po einer."],
+      ["___ (heiß) Tee hilft mir.","Heißer","Nominativ maskulina bez členu."],
+      ["Meine ___ (deutsch) Freunde kommen morgen.","deutschen","Přivlastňovací člen v plurálu → -en."],
+      ["Wir kaufen ___ (regional) Produkte.","regionale","Akuzativ plurálu bez členu."]
+    ]
+  },
+  prepositions:{
+    title:"Předložky a pády",instruction:"Doplň chybějící předložku nebo člen podle zadání.",
+    theory:[
+      ["Vždy dativ","Aus, bei, mit, nach, seit, von, zu, gegenüber. Například mit dem Bus, seit einem Jahr, zur Schule (zu der)."],
+      ["Vždy akuzativ","Durch, für, gegen, ohne, um, bis (samotné bis často bez členu). Například für einen Freund, ohne dich."],
+      ["Dativ nebo akuzativ","An, auf, hinter, in, neben, über, unter, vor, zwischen: poloha (wo?) → dativ; směr do nového umístění (wohin?) → akuzativ. Ich bin im Kino. Ich gehe ins Kino. Pohyb sám o sobě neznamená akuzativ: Ich laufe im Park."],
+      ["Genitiv","Während, wegen, trotz, bezüglich často s genitivem ve spisovném psaném jazyce: während der Ferien, wegen des Wetters."],
+      ["Vazby a čas","Předložková vazba se učí se slovesem: warten auf + Akk., teilnehmen an + Dat., sich interessieren für + Akk. Čas: am Montag, im Mai, um acht Uhr, seit zwei Tagen."]
+    ],
+    practice:[
+      ["Ich gehe in ___ (das) Kino. (kam?)","das","Směr do kina: in + akuzativ; in das = ins."],
+      ["Ich bin in ___ (das) Kino. (kde?)","dem","Poloha: in + dativ; in dem = im."],
+      ["Wir fahren mit ___ (der) Bus.","dem","Mit + dativ."],
+      ["Sie legt das Buch auf ___ (der) Tisch.","den","Směr na stůl, akuzativ."],
+      ["Das Buch liegt auf ___ (der) Tisch.","dem","Poloha na stole, dativ."],
+      ["Seit ___ (ein) Woche lerne ich täglich.","einer","Seit + dativ, femininum."],
+      ["Das Geschenk ist für ___ (mein) Bruder.","meinen","Für + akuzativ."],
+      ["Wir treffen uns ___ Montag. (v pondělí)","am","Am = an dem."],
+      ["Ich interessiere mich ___ Literatur.","für","Sich interessieren für + akuzativ."],
+      ["Sie nimmt ___ dem Kurs teil.","an","Teilnehmen an + dativ."],
+      ["Wegen ___ (das) Wetters bleiben wir drinnen.","des","Wegen + genitiv ve spisovném jazyce."],
+      ["Wir gehen durch ___ (der) Park.","den","Durch + akuzativ."]
+    ],
+    test:[
+      ["Er stellt die Lampe neben ___ (das) Bett.","das","Směr umístění: akuzativ."],
+      ["Die Lampe steht neben ___ (das) Bett.","dem","Poloha: dativ."],
+      ["Wir laufen in ___ (der) Park. (uvnitř parku)","dem","Pohyb uvnitř místa: dativ."],
+      ["Ohne ___ (mein) Schlüssel komme ich nicht hinein.","meinen","Ohne + akuzativ."],
+      ["Ich fahre ___ Berlin. (do Berlína)","nach","Nach u měst bez členu."],
+      ["Wir fahren ___ acht Uhr los. (v osm)","um","Časový údaj um."],
+      ["Sie kommt aus ___ (die) Schweiz.","der","Aus + dativ; die Schweiz."],
+      ["Wir warten ___ den Zug.","auf","Warten auf + akuzativ."],
+      ["Während ___ (die) Ferien hat er gearbeitet.","der","Während + genitiv plurálu."],
+      ["Er geht zu ___ (die) Ärztin.","der","Zu + dativ; zu der = zur."],
+      ["Sie hängt das Bild an ___ (die) Wand.","die","Směr na stěnu: akuzativ."],
+      ["Die Tasche hängt an ___ (die) Wand.","der","Poloha na stěně: dativ."],
+      ["Ich lerne ___ drei Monaten Deutsch. (už tři měsíce)","seit","Seit pro trvání do současnosti."],
+      ["Trotz ___ (der) Sturms gehen wir spazieren.","des","Trotz + genitiv ve standardním psaném jazyce."],
+      ["Die Kinder spielen hinter ___ (das) Haus.","dem","Poloha, dativ."]
+    ]
+  }
+});
+
+// School's twenty oral exam topics. Existing topic IDs retain saved notes.
+const MATURITA_TOPICS=[
+["tag","Tagesprogramm","Denní program",["Wie sieht ein typischer Schultag bei dir aus?","Wie organisierst du deine Zeit?","Welche Gewohnheiten helfen dir, konzentriert zu bleiben?","Wie lässt sich Schule mit Freizeit vereinbaren?"],["In der Regel beginne ich den Tag mit …","Je nachdem, wie viel Zeit ich habe, …","Es fällt mir leichter, wenn …"]],
+["freizeit","Hobbys und Freizeit","Koníčky a volný čas",["Wie verbringst du deine Freizeit?","Welche Hobbys würdest du gern ausprobieren?","Welche Bedeutung hat Freizeit für die Gesundheit?","Sollten Jugendliche weniger Zeit am Handy verbringen?"],["In meiner Freizeit beschäftige ich mich mit …","Ein guter Ausgleich zum Alltag ist …","Es hängt davon ab, ob …"]],
+["kunst","Kunst und Kultur","Umění a kultura"],
+["reisen","Reisen und Urlaub","Cestování a dovolená"],
+["verkehr","Verkehr","Doprava"],
+["bildung","Schule und Bildung","Škola a vzdělání",["Wie ist dein Schulalltag organisiert?","Was gefällt dir am tschechischen Schulsystem?","Welche Rolle spielen Fremdsprachen?","Wie könnte man Schülerinnen und Schüler besser auf das Berufsleben vorbereiten?"],["An meiner Schule wird großer Wert auf … gelegt.","Meines Erachtens sollte …","Ein Nachteil besteht darin, dass …"]],
+["arbeit","Arbeit und Beruf","Práce a povolání",["Welche Berufe findest du besonders interessant?","Was ist dir bei der Berufswahl wichtig?","Welche Erfahrungen können Nebenjobs vermitteln?","Wie verändert sich die Arbeitswelt durch Digitalisierung?"],["Bei der Berufswahl kommt es auf … an.","Ich könnte mir vorstellen, …","Berufliche Erfahrung ermöglicht es, …"]],
+["zukunft","Zukunftspläne","Plány do budoucnosti",["Was möchtest du nach dem Abitur machen?","Welche Ziele hast du für die nächsten Jahre?","Was spricht für ein Studium im Ausland?","Wie gehst du mit Unsicherheit bei Entscheidungen um?"],["Ich habe vor, …","Langfristig möchte ich …","Sollte sich die Gelegenheit ergeben, …"]],
+["medien","Massenmedien","Masmédia"],
+["sport","Sport","Sport"],
+["gesundheit","Gesundheit und gesunde Lebensweise","Zdraví a zdravý životní styl",["Was bedeutet ein gesunder Lebensstil für dich?","Wie kann man mit Stress umgehen?","Warum ist Schlaf wichtig?","Wie können Schulen gesundheitsbewusstes Verhalten fördern?"],["Es ist sinnvoll, regelmäßig …","Sowohl körperliche als auch psychische Gesundheit …","Man sollte darauf achten, dass …"]],
+["essen","Essen und Trinken","Jídlo a pití",["Was isst du gern und warum?","Wie unterscheiden sich Essgewohnheiten in verschiedenen Ländern?","Welche Vorteile hat selbst gekochtes Essen?","Wie könnte man Lebensmittelverschwendung reduzieren?"],["Typisch für die tschechische Küche ist …","Im Gegensatz dazu …","Ein bewusster Umgang mit Lebensmitteln …"]],
+["wetter","Wetter und Jahreszeiten","Počasí a roční doby",["Welche Jahreszeit magst du am liebsten?","Wie beeinflusst das Wetter deinen Alltag?","Wie unterscheiden sich die Jahreszeiten in verschiedenen Regionen?","Wie kann man sich auf extreme Wetterereignisse vorbereiten?"],["Im Frühling wird es …","Während es im Winter …, …","Das hängt unter anderem vom Klima ab."]],
+["umwelt","Natur und Umweltschutz","Příroda a ochrana životního prostředí",["Welche Umweltprobleme findest du besonders wichtig?","Was kannst du im Alltag für die Umwelt tun?","Welche Verantwortung tragen Unternehmen?","Wie kann man wirtschaftliche Entwicklung und Umweltschutz vereinbaren?"],["Um die Umwelt zu schützen, sollte man …","Eine nachhaltige Lösung wäre …","Nicht nur Einzelpersonen, sondern auch Unternehmen …"]],
+["feste","Feste und Bräuche","Svátky a tradice",["Welche Feste feierst du besonders gern?","Welche Traditionen gibt es in Tschechien?","Welche Unterschiede kennst du zu anderen Ländern?","Warum verändern sich Bräuche im Laufe der Zeit?"],["Es ist bei uns üblich, …","Dieser Brauch geht auf … zurück.","Im Laufe der Zeit hat sich … verändert."]],
+["heimat","Heimatstadt","Moje město",["Woher kommst du und wie würdest du deinen Heimatort beschreiben?","Welche Möglichkeiten bietet der Ort Jugendlichen?","Welche Vor- und Nachteile hat das Leben dort?","Was würdest du in deiner Gemeinde verbessern?"],["Mein Heimatort liegt …","Besonders schätze ich …","Ich würde mir wünschen, dass …"]],
+["tschechien","Tschechische Republik","Česká republika",["Wie würdest du Tschechien jemandem vorstellen?","Welche Landschaften und Sehenswürdigkeiten würdest du empfehlen?","Welche Traditionen sind dir wichtig?","Welche Herausforderungen siehst du für das Land?"],["Tschechien grenzt an …","Das Land ist unter anderem für … bekannt.","Erwähnenswert ist außerdem …"]],
+["prag","Prag","Praha",["Was würdest du Gästen in Prag zeigen?","Welche Bedeutung hat Prag für Tschechien?","Welche Möglichkeiten bietet die Stadt Studierenden?","Wie kann eine Stadt mit vielen Touristen umgehen?"],["Zu den bekanntesten Sehenswürdigkeiten gehört …","Die Hauptstadt zeichnet sich durch … aus.","Einerseits profitiert die Stadt von …, andererseits …"]],
+["deutschland","Bundesrepublik Deutschland","Spolková republika Německo",["Welche Regionen Deutschlands kennst du?","Was interessiert dich an der deutschen Kultur?","Welche Städte würdest du gern besuchen?","Welche Gemeinsamkeiten und Unterschiede siehst du zwischen Deutschland und Tschechien?"],["Deutschland besteht aus …","Besonders bekannt ist …","Was mich an Deutschland interessiert, ist …"]],
+["kulturen","Andere Länder, andere Kulturen","Jiné země, jiné kultury",["Welche Länder und Kulturen interessieren dich?","Was lernt man durch interkulturelle Begegnungen?","Wie können Missverständnisse entstehen?","Welche Bedeutung haben Fremdsprachen für internationale Zusammenarbeit?"],["Durch den Kontakt mit anderen Kulturen …","Man sollte offen dafür sein, …","Es ist wichtig, sich in andere hineinzuversetzen."]]
+];
+const oldExamById=Object.fromEntries(EXAM.map(t=>[t.id,t]));
+EXAM.splice(0,EXAM.length,...MATURITA_TOPICS.map(([id,title,cs,questions,phrases])=>({id,title,cs,questions:questions||oldExamById[id].questions,phrases:phrases||oldExamById[id].phrases})));
+
+const GOETHE_FORMAT={
+ B1:[["Lesen","65 min","5 částí · porozumění korespondenci, článkům, inzerátům a pokynům"],["Hören","přibližně 40 min","4 části · oznámení, rozhovory, rozhlasové pořady"],["Schreiben","60 min","3 úlohy · osobní zpráva, názor, krátká formální zpráva"],["Sprechen","15 min / dvojice","Společné plánování, prezentace tématu a reakce"]],
+ B2:[["Lesen","65 min","5 částí · postoje, informace, názory a pravidla"],["Hören","přibližně 40 min","4 části · rozhovory, informace, názory a přednášky"],["Schreiben","75 min","2 úlohy · diskusní příspěvek a formální zpráva"],["Sprechen","15 min / dvojice","Prezentace s otázkami a diskuse pro a proti"]]
+};
+const GOETHE_WRITING={
+ B1:[
+ ["b1-personal","Persönliche E-Mail","ca. 80 Wörter",20,"Du hast einen Ausflug mit einem Deutschkurs gemacht. Eine Freundin konnte nicht mitkommen.",["Beschreibe den Ausflug.","Erkläre, was dir besonders gut gefallen hat.","Schlage ein gemeinsames Treffen vor."]],
+ ["b1-opinion","Meinungsbeitrag","ca. 80 Wörter",25,"In einem Onlineforum wird darüber diskutiert, ob Schülerinnen und Schüler neben der Schule arbeiten sollten.",["Äußere deine Meinung.","Begründe sie mit einem Beispiel."]],
+ ["b1-formal","Entschuldigung","ca. 40 Wörter",15,"Du kannst an einem vereinbarten Beratungstermin nicht teilnehmen.",["Entschuldige dich höflich und nenne einen Grund.","Bitte um einen neuen Termin."]]
+ ],
+ B2:[
+ ["b2-forum","Forumsbeitrag","mind. 150 Wörter",50,"Schreibe einen Forumsbeitrag zum Thema „Digitale Geräte in der Schule“.",["Äußere deine Meinung zur Nutzung digitaler Geräte.","Nenne Gründe für ihre Verbreitung im Unterricht.","Beschreibe andere Möglichkeiten, den Unterricht zu gestalten.","Erläutere Vorteile dieser Möglichkeiten."]],
+ ["b2-message","Formelle Nachricht","mind. 100 Wörter",25,"Du machst ein Praktikum in einer Firma. Wegen einer wichtigen Prüfung möchtest du deinen Arbeitsplan für die nächste Woche ändern.",["Erkläre deine Situation.","Bitte höflich um Verständnis.","Beschreibe, wie du deine Aufgaben trotzdem erledigen kannst.","Mache einen konkreten Vorschlag für die Arbeitszeiten."]]
+ ]
+};
