@@ -1,6 +1,6 @@
-# Němčina levou zadní
+# Deutsch.
 
-Osobní webová studovna pro němčinu B1–B2 a maturitu.
+Osobní webová studovna pro komplexní přehled němčiny a přípravu na Goethe-Zertifikat B2. Cílem je systematické studium slovní zásoby, gramatiky a aktivní jazykové kompetence, nikoli herní sbírání bodů.
 
 ## Architektura
 - `index.html`: sémantická kostra a navigace.
