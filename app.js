@@ -1,6 +1,6 @@
 "use strict";
 const KEY="nemcina-levou-zadni-v1";
-const initial=()=>({version:1,words:[],reviews:{},mistakes:{},notes:{},finished:{},attempts:0,correct:0,days:{},vocabDays:{},dailyGoal:20,dailyDirection:"cs",libraryDirection:"de",dailyMethod:"cards",libraryMethod:"cards",targetDate:"2027-06-01",activityDays:{},grammarStatus:{}});
+const initial=()=>({version:1,words:[],reviews:{},mistakes:{},notes:{},finished:{},attempts:0,correct:0,days:{},vocabDays:{},dailyGoal:20,dailyDirection:"cs",libraryDirection:"de",dailyMethod:"cards",libraryMethod:"cards",targetDate:"2027-06-01",activityDays:{},grammarStatus:{},courseProgress:{}});
 let state=initial(), storageError=false;
 try{const saved=localStorage.getItem(KEY);if(saved){const parsed=JSON.parse(saved);if(parsed.version===1)state={...initial(),...parsed};}}catch{storageError=true;}
 // Retire the demonstration vocabulary without disturbing personal entries or grammar history.
@@ -27,7 +27,7 @@ function record(correct){state.attempts++;if(correct)state.correct++;state.days[
 function mistake(item){state.mistakes[item.id]={...item,count:(state.mistakes[item.id]?.count||0)+1};}
 function advanceWord(w,correct){record(correct);const old=state.reviews[w.id]||{},day=today(),v=vocabDay(day);state.vocabDays[day]={answers:v.answers+1,correct:v.correct+(correct?1:0),ids:[...new Set([...v.ids,w.id])]};if(correct){let previousDay=old.lastSuccessDay;if(!previousDay&&old.streak>0&&old.due){const dt=new Date(old.due+"T12:00:00");dt.setDate(dt.getDate()-[1,3,7,14,30][Math.min(old.streak-1,4)]);previousDay=dt.toLocaleDateString("sv-SE");}const freshDay=previousDay!==day;const n=Math.max(1,(old.streak||0)+(freshDay?1:0));const mastery=reviewMastery(old)+(freshDay?1:0);const date=new Date();date.setDate(date.getDate()+[1,3,7,14,30][Math.min(n-1,4)]);state.reviews[w.id]={streak:n,due:date.toLocaleDateString("sv-SE"),masteryDays:mastery,lastSuccessDay:day,attempts:(old.attempts||0)+1};delete state.mistakes[w.id];}else{state.reviews[w.id]={streak:0,due:day,masteryDays:0,lastSuccessDay:null,attempts:(old.attempts||0)+1};mistake({id:w.id,type:"vocab",prompt:w.de,answer:w.cs,explanation:[...forms(w).map(([label,value])=>label+": "+value),w.example].filter(Boolean).join(" · ")});}save();}
 const titles={home:"Moje studovna",vocab:"Slovní zásoba",grammar:"Gramatika",exam:"Maturita",mistakes:"Moje chyby"};
-let activityDate=null, page="home", mode="list", vocabArea="library", sessionArea="library", sessionKnownBefore=new Set(), knowledgeFilter="all", pos="all", practiceOpen=false, query="", sortBy="alpha", listPage=1, studyKind="translation", sessionMethod="cards", writingResult=null, writingInputTarget=null, editingWord=null, formType="noun", queue=[], index=0, flipped=false, turning=false, direction=state.libraryDirection==="cs"?"cs":"de", lesson=null, answer=null, sessionCorrect=0, examTopic=null, retry=null, retryAnswer=null;
+let activityDate=null, page="home", mode="list", vocabArea="library", sessionArea="library", sessionKnownBefore=new Set(), knowledgeFilter="all", pos="all", practiceOpen=false, query="", sortBy="alpha", listPage=1, studyKind="translation", sessionMethod="cards", writingResult=null, writingInputTarget=null, editingWord=null, formType="noun", queue=[], index=0, flipped=false, turning=false, direction=state.libraryDirection==="cs"?"cs":"de", lesson=null, answer=null, sessionCorrect=0, courseId=null, pendingCourseId=null, examTopic=null, retry=null, retryAnswer=null;
 const view=$("#view");
 const btn=(label,action,cls="")=>`<button type="button" class="btn ${cls}" data-action="${action}">${label}</button>`;
 const intro=(title,desc)=>`<div class="intro"><h1>${title}</h1><p>${desc}</p></div>`;
@@ -49,11 +49,33 @@ const GRAMMAR_PLAN=[
     ["temporal","Časové vedlejší věty"],["reported","Nepřímé otázky a Konjunktiv I"],["modal","Pokročilé modální vyjadřování"],["passivealt","Alternativy k pasivu"],["nominal","Nominalizace a formální jazyk"],["complex","Komplexní souvětí a textová návaznost"]]}
 ];
 const GRAMMAR_ITEMS=GRAMMAR_PLAN.flatMap(g=>g.items);
+function courseState(id){return state.courseProgress[id]||{phase:"theory",passed:false,reviewStage:0,due:null,round:null,lastScore:null};}
+function courseDue(id){const c=courseState(id);return !!(c.passed&&c.due&&c.due<=today());}
+function dueCourses(){return GRAMMAR_ITEMS.map(([id])=>id).filter(id=>GRAMMAR_COURSES[id]&&courseDue(id));}
+function courseAccess(id){
+  if(!GRAMMAR_COURSES[id])return false;
+  const c=courseState(id);if(c.passed||c.round)return true;
+  if(dueCourses().length)return false;
+  const i=GRAMMAR_ITEMS.findIndex(x=>x[0]===id);
+  return i>=0&&GRAMMAR_ITEMS.slice(0,i).every(([prev])=>courseState(prev).passed);
+}
+function courseLabel(id){
+  if(!GRAMMAR_COURSES[id])return "Připravujeme";
+  const c=courseState(id);
+  if(courseDue(id))return "K opakování";
+  if(c.passed&&c.reviewStage>=3)return "Zvládnuto";
+  if(c.passed)return "Čeká na opakování";
+  if(!courseAccess(id))return "Uzamčeno";
+  if(c.round?.kind==="test"||c.phase==="test")return "Test";
+  if(c.round?.kind==="practice"||c.phase==="practice")return "Procvičování";
+  return "Teorie";
+}
 function grammarStats(){
-  const mastered=GRAMMAR_ITEMS.filter(([id])=>state.grammarStatus[id]==="mastered").length;
-  const learning=GRAMMAR_ITEMS.filter(([id])=>state.grammarStatus[id]==="learning").length;
+  const mastered=GRAMMAR_ITEMS.filter(([id])=>{const c=courseState(id);return c.passed&&c.reviewStage>=3;}).length;
+  const learning=GRAMMAR_ITEMS.filter(([id])=>{const c=courseState(id);return c.passed&&c.reviewStage<3||!c.passed&&(c.phase!=="theory"||!!c.round);}).length;
   return {total:GRAMMAR_ITEMS.length,mastered,learning};
 }
+
 function dayActivity(date=today()){
   const entry=state.activityDays[date]||{};
   return {seconds:Math.max(0,Number(entry.seconds)||0),minutes:entry.minutes||{},done:entry.done||{}};
@@ -85,13 +107,13 @@ function homeActivity(){
 function homePlan(){
   const monthLabels=["Leden","Únor","Březen","Duben"];
   const monthIndex=Number(today().slice(5,7))-1;
-  return `<section class="panel home-plan"><div class="section-title"><h2>Mein Studienplan</h2><a href="#grammar" class="text-btn">Gramatické oblasti →</a></div><div class="home-plan-months">${GRAMMAR_PLAN.map((group,i)=>{const count=group.items.filter(([id])=>state.grammarStatus[id]==="mastered").length;return `<div class="home-plan-month ${monthIndex===i?"current":""}"><small>${monthLabels[i]}</small><strong>${group.level}</strong><span>${count} / ${group.items.length} oblastí</span></div>`;}).join("")}<div class="home-plan-month ${monthIndex===4?"current":""}"><small>Květen</small><strong>Maturita a opakování</strong><span>Zkoušková příprava</span></div></div></section>`;
+  return `<section class="panel home-plan"><div class="section-title"><h2>Mein Studienplan</h2><a href="#grammar" class="text-btn">Gramatické oblasti →</a></div><div class="home-plan-months">${GRAMMAR_PLAN.map((group,i)=>{const count=group.items.filter(([id])=>courseLabel(id)==="Zvládnuto"||courseState(id).reviewStage>=3).length;return `<div class="home-plan-month ${monthIndex===i?"current":""}"><small>${monthLabels[i]}</small><strong>${group.level}</strong><span>${count} / ${group.items.length} oblastí</span></div>`;}).join("")}<div class="home-plan-month ${monthIndex===4?"current":""}"><small>Květen</small><strong>Maturita a opakování</strong><span>Zkoušková příprava</span></div></div></section>`;
 }
 function home(){
   const v=vocabStats(),g=grammarStats(),target=validDate(state.targetDate)?state.targetDate:"2027-06-01",remaining=daysRemaining(target);
   return `<section class="home-goal"><div class="home-goal-copy"><p class="eyebrow">Deutsch. / Mein Ziel</p><h1>Der Weg zu B2.</h1><p>Goethe-Zertifikat B2 · A2–B1 → B2</p><label class="goal-date-label" for="goal-date">Cílové datum <input id="goal-date" type="date" value="${target}"></label></div><div class="goal-countdown"><span>Do cíle zbývá</span><strong id="goal-days">${remaining}</strong><span>dní přípravy</span></div></section>
   <div class="home-progress"><a class="panel home-progress-card" href="#vocab"><div class="section-title"><h2>Wortschatz</h2><span class="text-btn">Slovník →</span></div><div class="home-stat-number">${v.mastered}<small> / ${v.total}</small></div><p class="muted">Zvládnutá slovíčka z osobního slovníku</p>${progress(v.mastered,v.total)}<div class="home-progress-meta"><span>${v.learning} se učím</span><span>${v.new} nových</span></div></a>
-  <a class="panel home-progress-card" href="#grammar"><div class="section-title"><h2>Grammatik</h2><span class="text-btn">Přehled →</span></div><div class="home-stat-number">${g.mastered}<small> / ${g.total}</small></div><p class="muted">Zvládnuté gramatické oblasti · vlastní hodnocení</p>${progress(g.mastered,g.total)}<div class="home-progress-meta"><span>${g.learning} se učím</span><span>${g.total-g.mastered-g.learning} zbývá začít</span></div></a></div>
+  <a class="panel home-progress-card" href="#grammar"><div class="section-title"><h2>Grammatik</h2><span class="text-btn">Přehled →</span></div><div class="home-stat-number">${g.mastered}<small> / ${g.total}</small></div><p class="muted">Zvládnuté gramatické oblasti po opakování</p>${progress(g.mastered,g.total)}<div class="home-progress-meta"><span>${g.learning} se učím</span><span>${g.total-g.mastered-g.learning} zbývá začít</span></div></a></div>
   <div class="home-activity-grid">${homeActivity()}</div>${homePlan()}
   <div class="section-title"><h2>Studijní oblasti</h2></div><div class="modules">
   ${[["vocab","▤","Slovní zásoba","Denní trénink a slovník",v.total+" slovíček"],["grammar","¶","Gramatika","Studijní plán a cvičení",g.total+" oblastí"],["exam","✦","Maturita","Konverzační otázky a příprava",EXAM.length+" témat"],["mistakes","↻","Moje chyby","Návrat k obtížným úlohám",mistakes().length+" k opravě"]].map(([id,icon,title,desc,count])=>`<a class="module" href="#${id==="vocab"?"vocab-daily":id}"><span class="module-icon" aria-hidden="true">${icon}</span><div><h3>${title}</h3><p>${desc}</p><span class="go">${count} · Otevřít →</span></div></a>`).join("")}</div>`;
@@ -113,8 +135,39 @@ function dailyGoal(){return DAILY_GOALS.includes(state.dailyGoal)?state.dailyGoa
 function vocabDay(d=today()){const v=state.vocabDays[d];return v||{answers:0,correct:0,ids:[]};}
 function vocabStats(){const all=words();return {total:all.length,new:all.filter(w=>wordStage(w)==="new").length,learning:all.filter(w=>wordStage(w)==="learning").length,mastered:all.filter(w=>wordStage(w)==="mastered").length,reviewDue:all.filter(w=>wordStage(w)==="mastered"&&due(w)).length};}
 function shuffled(array){const a=[...array];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function dailyPool(reviewOnly=false){return words().filter(w=>reviewOnly?wordStage(w)==="mastered"&&due(w):wordStage(w)!=="mastered");}
-function dailySelection(reviewOnly=false,limit=dailyGoal()){const pool=dailyPool(reviewOnly),seen=new Set(vocabDay().ids),rank=w=>state.mistakes[w.id]?0:!seen.has(w.id)&&due(w)?1:due(w)?2:!seen.has(w.id)?3:4;const result=[];for(let i=0;i<5;i++)result.push(...shuffled(pool.filter(w=>rank(w)===i)));return result.slice(0,limit);}
+const SET_SIZE=15;
+function vocabularySets(){
+  return WORD_TYPES.flatMap(([kind,label,cs])=>{
+    const group=words().filter(w=>typeOf(w)===kind),sets=[];
+    let unlocked=true;
+    for(let i=0;i<group.length;i+=SET_SIZE){
+      const members=group.slice(i,i+SET_SIZE),mastered=members.filter(w=>wordStage(w)==="mastered").length;
+      const complete=mastered===members.length,review=members.some(w=>wordStage(w)==="mastered"&&due(w));
+      const started=members.some(w=>wordStage(w)!=="new");
+      sets.push({id:kind+"-"+(i/SET_SIZE+1),label:cs+" "+(i/SET_SIZE+1),words:members,mastered,complete,review,unlocked:unlocked||complete,started});
+      if(!complete)unlocked=false;
+    }
+    return sets;
+  });
+}
+function vocabSetLabel(set){
+  if(set.complete)return set.review?"K opakování":"Zvládnuto";
+  if(!set.unlocked)return set.started?"Rozpracováno · čeká na předchozí":"Uzamčeno";
+  if(set.started)return "Učím se";
+  return "Připraveno";
+}
+function vocabularySetView(){
+  const sets=vocabularySets();
+  return `<details class="panel vocab-sets"><summary>Studijní sady <span class="muted">${sets.filter(s=>s.complete).length} / ${sets.length} zvládnutých</span></summary>
+  <p class="muted">Sady po ${SET_SIZE} slovech jsou rozdělené podle slovních druhů. Nová sada se odemkne, až zvládneš všechna slova předchozí sady ve třech různých dnech.</p>
+  <div class="vocab-set-grid">${sets.map(s=>`<div class="vocab-set"><div class="section-title"><strong>${esc(s.label)}</strong><span class="muted">${s.mastered} / ${s.words.length}</span></div>${progress(s.mastered,s.words.length)}<div class="vocab-set-bottom"><span class="muted">${vocabSetLabel(s)}</span><button class="btn secondary small" data-action="daily-set" data-id="${s.id}" ${s.unlocked&&(!s.complete||s.review)?"":"disabled"}>Procvičit</button></div></div>`).join("")}</div></details>`;
+}
+function dailyPool(reviewOnly=false){
+  if(reviewOnly)return words().filter(w=>wordStage(w)==="mastered"&&due(w));
+  const eligible=new Set(vocabularySets().filter(s=>s.unlocked).flatMap(s=>s.words.map(w=>w.id)));
+  return words().filter(w=>wordStage(w)==="mastered"?due(w):(eligible.has(w.id)||!!state.reviews[w.id]));
+}
+function dailySelection(reviewOnly=false,limit=dailyGoal()){const pool=dailyPool(reviewOnly),seen=new Set(vocabDay().ids),rank=w=>state.mistakes[w.id]?0:wordStage(w)==="mastered"&&due(w)?0:!seen.has(w.id)&&due(w)?1:due(w)?2:!seen.has(w.id)?3:4;const result=[];for(let i=0;i<5;i++)result.push(...shuffled(pool.filter(w=>rank(w)===i)));return result.slice(0,limit);}
 function vocabTabs(){return `<nav class="vocab-tabs" aria-label="Sekce slovní zásoby"><a href="#vocab-daily" class="${vocabArea==="daily"?"selected":""}" ${vocabArea==="daily"?'aria-current="page"':""}><span>Tägliches Training</span><small>Denní trénink</small></a><a href="#vocab" class="${vocabArea==="library"?"selected":""}" ${vocabArea==="library"?'aria-current="page"':""}><span>Wörterbuch</span><small>Přehled slovíček</small></a></nav>`;}
 function directionOptions(value){
   return [["cs","Čeština → němčina"],["de","Němčina → čeština"]].map(([id,label])=>`<option value="${id}" ${value===id?"selected":""}>${label}</option>`).join("");
@@ -126,7 +179,7 @@ function libraryMethod(){return state.libraryMethod==="writing"?"writing":"cards
 function methodButtons(area,value){
   return `<div class="method-choices" role="group" aria-label="Způsob procvičování">${[["cards","Kartičky"],["writing","Překlad"]].map(([id,label])=>`<button type="button" class="method-choice ${value===id?"selected":""}" data-action="choose-method" data-area="${area}" data-id="${id}" aria-pressed="${value===id}">${label}</button>`).join("")}</div>`;
 }
-function dailyView(){const s=vocabStats(),d=vocabDay(),goal=dailyGoal(),pct=Math.min(100,Math.round(d.ids.length/goal*100)),notKnown=s.new+s.learning,masteredPct=s.total?Math.round(s.mastered/s.total*100):0;
+function dailyView(){const s=vocabStats(),d=vocabDay(),goal=dailyGoal(),pct=Math.min(100,Math.round(d.ids.length/goal*100)),notKnown=dailyPool().length,masteredPct=s.total?Math.round(s.mastered/s.total*100):0;
 const week=Array.from({length:7},(_,i)=>{const date=new Date();date.setDate(date.getDate()-(6-i));const key=date.toLocaleDateString("sv-SE");return {label:new Intl.DateTimeFormat("cs-CZ",{weekday:"short"}).format(date),count:vocabDay(key).ids.length,current:i===6};});
 const max=Math.max(goal,...week.map(x=>x.count),1);
 return `<div class="vocab-heading"><div><p class="eyebrow">Deutsch. / Wortschatz</p><h1>Tägliches Training</h1><p class="muted">Každodenní trénink zaměřený na slovíčka, která ještě neumíš.</p></div></div>${vocabTabs()}
@@ -134,8 +187,18 @@ return `<div class="vocab-heading"><div><p class="eyebrow">Deutsch. / Wortschatz
 <div class="daily-summary"><div class="stat"><strong>${s.total}</strong><span>Celkem slovíček</span></div><div class="stat"><strong>${s.new}</strong><span>Nová</span></div><div class="stat"><strong>${s.learning}</strong><span>Učím se</span></div><div class="stat"><strong>${s.mastered}</strong><span>Zvládnutá</span></div></div>
 <div class="daily-grid"><section class="panel daily-panel"><div class="section-title"><h2>Mein Fortschritt</h2><strong>${masteredPct} %</strong></div><p class="muted">${s.mastered} z ${s.total} zvládnutých slovíček</p><div class="mastery-bar" role="img" aria-label="${s.mastered} zvládnutých, ${s.learning} rozpracovaných, ${s.new} nových"><span class="mastered-segment" style="width:${s.total?100*s.mastered/s.total:0}%"></span><span class="learning-segment" style="width:${s.total?100*s.learning/s.total:0}%"></span></div><div class="mastery-legend"><span><i class="legend-mastered"></i>Zvládnuté</span><span><i class="legend-learning"></i>Učím se</span><span><i></i>Nové</span></div><p class="notice">Za zvládnuté počítáme slovo po třech úspěšných odpovědích v různých dnech. Chybná odpověď ho vrací do učení.</p></section>
 <section class="panel daily-panel"><div class="section-title"><h2>Letzte 7 Tage</h2><span class="muted">Unikátní slova</span></div><div class="daily-chart" aria-label="Aktivita za posledních sedm dní">${week.map(x=>`<div class="day-column" aria-label="${esc(x.label)}: ${x.count} slov"><strong>${x.count}</strong><div class="day-track"><span class="${x.current?"current":""}" style="height:${100*x.count/max}%"></span></div><small>${esc(x.label)}</small></div>`).join("")}</div><p class="notice">Dnes ${d.answers} odpovědí · ${d.answers?Math.round(100*d.correct/d.answers)+" % označeno jako správné":"zatím bez odpovědí"}</p></section></div>
-<section class="panel daily-review"><div><h2>Wiederholung</h2><p class="muted">${s.reviewDue} zvládnutých slovíček má naplánované opakování.</p></div><button class="btn secondary" data-action="daily-review" ${s.reviewDue?"":"disabled"}>Zopakovat zvládnutá</button></section>`;}
-function startDaily(reviewOnly=false){const remaining=Math.max(0,dailyGoal()-vocabDay().ids.length);queue=dailySelection(reviewOnly,remaining||dailyGoal());if(!queue.length)return;sessionArea="daily";sessionMethod=dailyMethod();writingResult=null;studyKind="translation";direction=dailyDirection();index=0;flipped=false;sessionCorrect=0;sessionKnownBefore=new Set(queue.filter(w=>wordStage(w)==="mastered").map(w=>w.id));mode="study";render();window.scrollTo(0,0);focusWriting();}
+<section class="panel daily-review"><div><h2>Wiederholung</h2><p class="muted">${s.reviewDue} zvládnutých slovíček má naplánované opakování.</p></div><button class="btn secondary" data-action="daily-review" ${s.reviewDue?"":"disabled"}>Zopakovat zvládnutá</button></section>${vocabularySetView()}`;}
+function beginDailySession(selection){
+  queue=selection;if(!queue.length)return;sessionArea="daily";sessionMethod=dailyMethod();writingResult=null;studyKind="translation";direction=dailyDirection();index=0;flipped=false;sessionCorrect=0;sessionKnownBefore=new Set(queue.filter(w=>wordStage(w)==="mastered").map(w=>w.id));mode="study";render();window.scrollTo(0,0);focusWriting();
+}
+function startDaily(reviewOnly=false){const remaining=Math.max(0,dailyGoal()-vocabDay().ids.length);beginDailySession(dailySelection(reviewOnly,remaining||dailyGoal()));}
+function startVocabularySet(id){
+  const set=vocabularySets().find(s=>s.id===id);
+  if(!set?.unlocked)return;
+  const pool=set.words.filter(w=>wordStage(w)!=="mastered"||due(w));
+  beginDailySession(shuffled(pool));
+}
+
 function compactPractice(){
   if(!practiceOpen)return "";
   return `<div class="compact-practice" id="compact-practice"><div class="compact-practice-options">${methodButtons("library",libraryMethod())}<label>Směr překladu<select id="direction" ${libraryMethod()==="cards"&&studyKind==="forms"?"disabled":""}>${directionOptions(libraryDirection())}</select></label>${libraryMethod()==="cards"?`<label>Obsah kartiček<select id="study-kind"><option value="translation" ${studyKind==="translation"?"selected":""}>Překlad a tvary</option><option value="forms" ${studyKind==="forms"?"selected":""}>Pouze gramatické tvary</option></select></label>`:""}</div><div class="compact-practice-actions"><span class="muted" id="selection-count">${trainingSelection().length} slovíček ve výběru</span>${btn("Začít","all","small")}${btn("K opakování","due","secondary small")}</div><p id="study-message" class="notice" role="status"></p></div>`;
@@ -249,21 +312,91 @@ function flashcards(){if(index>=queue.length&&sessionArea==="daily"){const gaine
   </button>
   <div class="actions training-actions">${flipped?btn("Ještě neumím","forgot","secondary")+btn("Umím","know"):""}</div></div>`;
 }
-function grammar(){if(!lesson){
-  const g=grammarStats();
+function courseQuestions(id,kind){
+  const lesson=GRAMMAR_COURSES[id],list=kind==="practice"?lesson.practice:lesson.test;
+  return list;
+}
+function startCourseRound(id,kind){
+  if(!courseAccess(id))return;
+  const c=courseState(id);
+  if(c.round)return;
+  if(kind==="practice"&&c.phase!=="theory"&&c.phase!=="practice")return;
+  if(kind==="test"&&c.phase!=="test")return;
+  if(kind==="review"&&(!c.passed||!courseDue(id)))return;
+  const bank=courseQuestions(id,kind),count=kind==="practice"?bank.length:kind==="review"?5:10;
+  const ids=shuffled(bank.map((_,i)=>i)).slice(0,count);
+  c.phase=kind==="review"?"review":kind;
+  c.round={kind,queue:[...ids],initial:ids.length,first:{},correctIds:[],index:0,feedback:null};
+  c.notice=null;state.courseProgress[id]=c;save();render();
+  if(id==="plural")$("#course-answer")?.focus({preventScroll:true});
+}
+function acceptCourseAnswer(id,value){
+  const c=courseState(id),r=c.round;
+  if(!courseAccess(id)||!r||r.feedback||!String(value??"").trim())return;
+  const qId=r.queue[r.index],q=courseQuestions(id,r.kind)[qId];if(!q)return;
+  const correct=[q[1],...(q[3]||[])].some(a=>normalizeTranslation(a)===normalizeTranslation(value));
+  if(!Object.prototype.hasOwnProperty.call(r.first,qId))r.first[qId]=correct;
+  if(correct&&!r.correctIds.includes(qId))r.correctIds.push(qId);
+  r.feedback={value:String(value),correct};
+  const mistakeId="course-"+id+"-"+(r.kind==="practice"?"p":"t")+qId;
+  record(correct);
+  if(correct)delete state.mistakes[mistakeId];
+  else mistake({id:mistakeId,type:"course",course:id,prompt:q[0],answer:q[1],explanation:q[2]});
+  state.courseProgress[id]=c;save();render();$("#course-next")?.focus({preventScroll:true});
+}
+function addDays(n){
+  const d=new Date();d.setDate(d.getDate()+n);return dateKey(d);
+}
+function nextCourseQuestion(id){
+  const c=courseState(id),r=c.round;
+  if(!r?.feedback)return;
+  if(!r.feedback.correct)r.queue.push(r.queue[r.index]);
+  r.index++;r.feedback=null;
+  if(r.index>=r.queue.length){
+    const score=Math.round(100*Object.values(r.first).filter(Boolean).length/r.initial);
+    c.lastScore=score;c.round=null;
+    if(r.kind==="practice"){c.phase="test";c.notice="Všechny otázky jsou opravené. Teď samostatný test.";}
+    else if(r.kind==="test"){
+      if(score>=85){c.passed=true;c.phase="review";c.reviewStage=0;c.due=addDays(1);c.notice="Test zvládnutý. Další kapitola je odemčená; zítra se vrať na opakování.";}
+      else {c.phase="test";c.notice="Všechny chyby jsou opravené, ale první pokus byl pod 85 %. Zkus novou sadu testu.";}
+    }else{
+      if(score>=85){c.reviewStage=Math.min(3,c.reviewStage+1);c.due=addDays([1,3,7,30][c.reviewStage]);c.phase="review";c.notice=c.reviewStage>=3?"Oblast zvládnutá. Další opakování je za 30 dní.":"Opakování splněno. Další termín: "+c.due+".";}
+      else {c.due=today();c.reviewStage=0;c.notice="Opakování ještě není zvládnuté. Všechny chyby jsou opravené; zopakuj test dnes.";}
+    }
+  }
+  state.courseProgress[id]=c;save();render();if(id==="plural")$("#course-answer")?.focus({preventScroll:true});
+}
+function grammarCourseView(id){
+  const data=GRAMMAR_COURSES[id],c=courseState(id),r=c.round;
+  const header=`<div class="vocab-heading"><div><p class="eyebrow">Deutsch. / Grammatik</p><h1>${esc(data.title)}</h1></div>${btn("← Přehled","course-back","secondary")}</div>
+  <div class="course-phase-strip">${[["theory","Teorie"],["practice","Procvičování"],["test","Test"],["review","Opakování"]].map(([key,label])=>`<span class="${c.phase===key?"current":""}">${label}</span>`).join("")}</div>`;
+  if(r){
+    const qId=r.queue[r.index],q=courseQuestions(id,r.kind)[qId],f=r.feedback;
+    const prompt=id==="plural"?"Napiš množné číslo včetně die": "Vyber správný člen v nominativu";
+    return header+`<section class="panel training-card course-quiz"><div class="section-title"><span class="muted">${r.kind==="practice"?"Übungen":r.kind==="test"?"Test":"Wiederholung"}</span><span>${r.correctIds.length} / ${r.initial} vyřešeno</span></div>${progress(r.correctIds.length,r.initial)}<div class="writing-prompt"><span class="eyebrow">${prompt}</span><h2 lang="de">${esc(q[0])}</h2></div>
+    ${f?`<div class="feedback ${f.correct?"":"error"}" role="status"><strong>${f.correct?"Richtig!":"Správně: "+esc(q[1])}</strong><p>${esc(q[2])}</p>${!f.correct?"<p>K této otázce se ještě vrátíš.</p>":""}</div><div class="actions"><button type="button" class="btn" id="course-next" data-action="course-next">Pokračovat →</button></div>`:
+    id==="gender"?`<div class="options course-options">${["der","die","das"].map(a=>`<button class="option" data-action="course-answer" data-answer="${a}">${a}</button>`).join("")}</div>`:`<form id="course-form" class="writing-form"><label>Plural<input id="course-answer" name="answer" lang="de" autocomplete="off" spellcheck="false" required placeholder="die …"></label><div class="writing-characters">${["ä","ö","ü","ß","Ä","Ö","Ü"].map(ch=>`<button type="button" class="text-btn" data-action="course-char" data-char="${ch}">${ch}</button>`).join("")}</div><p class="muted">Pokud běžný plurál není, napiš „bez plurálu“.</p><div class="actions"><button class="btn" type="submit">Zkontrolovat</button></div></form>`}
+    </section>`;
+  }
+  if(c.phase==="theory")return header+`<section class="panel course-theory"><h2>Pravidla</h2>${data.theory.map(([title,text])=>`<article><h3>${esc(title)}</h3><p>${esc(text)}</p></article>`).join("")}<div class="actions">${btn("Začít procvičovat","course-practice")}</div></section>`;
+  return header+`<section class="panel course-summary"><h2>${c.passed?"Wiederholung":c.phase==="test"?"Připraveno na test":"Procvičování"}</h2>${c.notice?`<p>${esc(c.notice)}</p>`:""}${c.lastScore!==null?`<p class="muted">Poslední výsledek prvního pokusu: ${c.lastScore} %</p>`:""}${c.passed?`<p>Úspěšná opakování: ${c.reviewStage} / 3 · plánované opakování: ${esc(c.due||"—")}</p>`:""}<div class="actions">${c.passed?courseDue(id)?btn("Zopakovat kapitolu","course-review"):btn("Zpět na plán","course-back"):c.phase==="test"?btn("Spustit test","course-test"):btn("Procvičovat","course-practice")}</div></section>`;
+}
+function grammar(){if(courseId)return grammarCourseView(courseId);if(!lesson){
+  const g=grammarStats(),due=dueCourses();
   return `<div class="intro"><p class="eyebrow">Deutsch. / Grammatik</p><h1>Grammatik</h1><p>${g.mastered} z ${g.total} oblastí zvládnutých · postup od základů k B2.</p></div>
-  <div class="grammar-roadmap">${GRAMMAR_PLAN.map(group=>`<section class="panel grammar-group"><div class="section-title"><div><p class="eyebrow">${group.month}</p><h2>${group.level}</h2></div><span class="muted">${group.items.filter(([id])=>state.grammarStatus[id]==="mastered").length} / ${group.items.length}</span></div><div class="grammar-list">${group.items.map(([id,title])=>`<div class="grammar-row"><span>${title}</span><select data-grammar-status="${id}" aria-label="Stav: ${title}">${[["new","Nezačato"],["learning","Učím se"],["mastered","Zvládnuto"]].map(([value,label])=>`<option value="${value}" ${(state.grammarStatus[id]||"new")===value?"selected":""}>${label}</option>`).join("")}</select></div>`).join("")}</div></section>`).join("")}</div>
-  <p class="notice grammar-plan-note">Stav zatím označuješ sama. Nové výklady a cvičení doplníme později.</p>
+  ${due.length?`<section class="panel course-due"><strong>Nejdřív opakování</strong><p class="muted">Dnes se vrať k ${due.length} oblastem, než otevřeš další kapitolu.</p><button class="btn small" data-action="course-open" data-id="${due[0]}">Zopakovat →</button></section>`:""}
+  <div class="grammar-roadmap">${GRAMMAR_PLAN.map(group=>`<section class="panel grammar-group"><div class="section-title"><div><p class="eyebrow">${group.month}</p><h2>${group.level}</h2></div><span class="muted">${group.items.filter(([id])=>courseState(id).reviewStage>=3).length} / ${group.items.length}</span></div><div class="grammar-list">${group.items.map(([id,title])=>{const label=courseLabel(id),ready=courseAccess(id);return `<div class="grammar-row"><div><span>${title}</span>${state.grammarStatus[id]==="mastered"&&!courseState(id).passed?`<small class="muted">Předchozí sebehodnocení: zvládnuto</small>`:""}</div><button type="button" class="course-status ${ready?"available":""}" data-action="course-open" data-id="${id}" ${ready?"":"disabled"}>${label}${ready?" →":""}</button></div>`;}).join("")}</div></section>`).join("")}</div>
+  <p class="notice grammar-plan-note">Teorie → všechny úlohy správně → test alespoň 85 % na první pokus a oprava všech chyb → plánovaná opakování. Další kapitoly doplníme postupně.</p>
   <details class="panel old-grammar"><summary>Dosavadní cvičení (${GRAMMAR.length})</summary><div class="topic-grid">${GRAMMAR.map(g=>`<button class="panel" data-action="lesson" data-id="${g.id}"><h3>${g.title}</h3><p class="muted">${g.questions.length} cvičení · ${state.finished[g.id]?"Procvičeno":"Začít →"}</p></button>`).join("")}</div></details>`;
 }if(index>=lesson.questions.length)return intro("Geschafft!","Lekci máš za sebou.")+`<div class="panel"><h2>${sessionCorrect} / ${lesson.questions.length} správně</h2><p class="muted">Chybné odpovědi najdeš v sekci Moje chyby.</p><div class="actions">${btn("Další lekce","grammar-back")}</div></div>`;const q=lesson.questions[index];return intro(lesson.title,lesson.desc)+`<div class="panel"><h3>Pravidlo</h3><p>${esc(lesson.rule)}</p></div><div class="panel"><div class="section-title"><span>Otázka ${index+1} / ${lesson.questions.length}</span><span>${sessionCorrect} správně</span></div>${progress(index,lesson.questions.length)}<div class="question" lang="de">${esc(q[0])}</div><div class="options">${options(q).map(o=>`<button class="option ${answer!==null?(o===q[1]?"correct":o===answer?"wrong":""):""}" data-action="grammar-answer" data-answer="${esc(o)}" ${answer!==null?"disabled":""}>${esc(o)}</button>`).join("")}</div>${answer!==null?`<div class="feedback ${answer===q[1]?"":"error"}"><strong>${answer===q[1]?"Richtig!":"Správně: "+esc(q[1])}</strong><p>${esc(q[3])}</p></div><div class="actions">${btn("Pokračovat","grammar-next")}</div>`:""}<div class="actions">${btn("Zpět k lekcím","grammar-back","secondary small")}</div></div>`;}
 function exam(){if(!examTopic)return intro("Maturita","Připravuj se na ústní část. Otázky jsou v němčině, vlastní poznámky se ukládají.")+`<div class="topic-grid">${EXAM.map(t=>`<button class="panel" data-action="exam-topic" data-id="${t.id}"><h3 lang="de">${t.title}</h3><p class="muted">${t.cs}</p><p class="notice">${t.questions.length} otázky · ${state.finished["exam-"+t.id]?"Připraveno":"Otevřít →"}</p></button>`).join("")}</div>`;const t=examTopic;return intro(t.title,t.cs)+`<div class="actions">${btn("← Všechna témata","exam-back","secondary small")}</div><div class="panel"><h2>Gesprächsfragen</h2><ol class="question-list" lang="de">${t.questions.map(q=>`<li>${esc(q)}</li>`).join("")}</ol></div><div class="panel"><h2>Redemittel</h2>${t.phrases.map(p=>`<p class="phrase" lang="de">${esc(p)}</p>`).join("")}</div><div class="panel"><h2>Moje příprava</h2><form id="noteform"><label>Vlastní osnova a odpovědi<textarea name="note" placeholder="Schreibe deine Gedanken auf …">${esc(state.notes[t.id]||"")}</textarea></label><div class="actions"><button class="btn" type="submit">Uložit poznámky</button>${btn(state.finished["exam-"+t.id]?"Označit jako nepřipravené":"Označit jako připravené","exam-done","secondary")}</div><span class="notice" id="note-status"></span></form></div>`;}
 function mistakeView(){if(retry){return intro("Druhá šance","Zkus si vybavit správnou odpověď.")+`<div class="panel"><p class="muted">${retry.type==="vocab"?"Přelož slovíčko":"Doplň větu"}</p><h2 class="question">${esc(retry.prompt)}</h2>${retry.type==="grammar"?`<div class="options">${retry.options.map(o=>`<button class="option" data-action="retry-choice" data-answer="${esc(o)}" ${retryAnswer!==null?"disabled":""}>${esc(o)}</button>`).join("")}</div>`:retryAnswer===null?btn("Ukázat překlad","retry-reveal"):""}${retryAnswer!==null?`<div class="feedback"><strong>${esc(retry.answer)}</strong><p>${esc(retry.explanation)}</p></div><div class="actions">${retry.type==="vocab"?btn("Už umím","retry-good")+btn("Ještě neumím","retry-bad","secondary"):btn("Zpět k chybám","retry-back")}</div>`:""}<div class="actions">${btn("Zpět","retry-back","secondary small")}</div></div>`;}
-return intro("Moje chyby","Místo pro všechno, co je potřeba zopakovat. Správná oprava chybu odstraní.")+`<div class="panel">${mistakes().length?mistakes().map(m=>`<div class="word-row"><div><strong>${esc(m.prompt)}</strong><p>${m.type==="vocab"?"Slovní zásoba":"Gramatika"} · ${m.count}× chyba</p></div><button class="btn small secondary" data-action="retry" data-id="${esc(m.id)}">Procvičit</button></div>`).join(""):"<div class='empty'><h2>Alles in Ordnung.</h2><p>Zatím tu nemáš žádné chyby. Začni procvičovat slovíčka nebo gramatiku.</p></div>"}</div>`;}
+return intro("Moje chyby","Místo pro všechno, co je potřeba zopakovat. Správná oprava chybu odstraní.")+`<div class="panel">${mistakes().length?mistakes().map(m=>`<div class="word-row"><div><strong>${esc(m.prompt)}</strong><p>${m.type==="vocab"?"Slovní zásoba":"Gramatika"} · ${m.count}× chyba</p></div><button class="btn small secondary" data-action="${m.type==="course"?"course-mistake":"retry"}" data-id="${esc(m.type==="course"?m.course:m.id)}">Procvičit</button></div>`).join(""):"<div class='empty'><h2>Alles in Ordnung.</h2><p>Zatím tu nemáš žádné chyby. Začni procvičovat slovíčka nebo gramatiku.</p></div>"}</div>`;}
 let trackLast=Date.now(),lastInteraction=trackLast,trackingActive=false,clockDate=today();
 function isActivePractice(){
   if(document.hidden||(typeof document.hasFocus==="function"&&!document.hasFocus()))return false;
   return page==="vocab"&&mode==="study"&&index<queue.length||
-    page==="grammar"&&!!lesson&&index<lesson.questions.length||
+    page==="grammar"&&(!!courseId||!!lesson&&index<lesson.questions.length)||
     page==="exam"&&!!examTopic||page==="mistakes"&&!!retry;
 }
 function flushActivityClock(now=Date.now()){
@@ -292,12 +425,13 @@ function studyInteraction(){
 }
 function render(){flushActivityClock();const allowed=["home","vocab","grammar","exam","mistakes"];const route=location.hash.slice(1);page=route==="vocab-daily"?"vocab":allowed.includes(route)?route:"home";if(page==="vocab")vocabArea=route==="vocab-daily"?"daily":"library";$("#breadcrumb").textContent=titles[page];document.querySelectorAll("nav a").forEach(a=>{const active=a.dataset.page===page&&(!a.dataset.area||a.dataset.area===vocabArea);a.classList.toggle("active",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});const subnav=$("#vocab-subnav");if(subnav)subnav.hidden=page!=="vocab";view.innerHTML=(storageError?"<div class='storage-warning'>Ukládání v tomto prohlížeči není dostupné. Změny mohou po obnovení zmizet.</div>":"")+({home,vocab,grammar,exam,mistakes:mistakeView}[page])();updateNav();trackingActive=isActivePractice();}
 function startCards(isDue){queue=trainingSelection().filter(w=>!isDue||due(w));if(!queue.length){const message=$("#study-message");if(message)message.textContent="Ve výběru nejsou vhodná slovíčka. Změň filtr nebo druh procvičování.";return;}index=0;flipped=false;sessionCorrect=0;sessionArea="library";sessionMethod=libraryMethod();writingResult=null;direction=libraryDirection();mode="study";render();window.scrollTo(0,0);focusWriting();}
-window.addEventListener("hashchange",()=>{if(mode==="study"&&sessionMethod==="writing")finishWriting();mode="list";lesson=null;examTopic=null;retry=null;pos="all";practiceOpen=false;query="";knowledgeFilter="all";listPage=1;editingWord=null;render();window.scrollTo(0,0);});
+window.addEventListener("hashchange",()=>{if(mode==="study"&&sessionMethod==="writing")finishWriting();mode="list";lesson=null;courseId=location.hash==="#grammar"&&pendingCourseId&&courseAccess(pendingCourseId)?pendingCourseId:null;pendingCourseId=null;examTopic=null;retry=null;pos="all";practiceOpen=false;query="";knowledgeFilter="all";listPage=1;editingWord=null;render();window.scrollTo(0,0);});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(!b)return;const a=b.dataset.action;if(a==="quick"){window.quickStart=true;return;}e.preventDefault();switch(a){
 case "activity-today":activityDate=null;break;
 case "list":if(mode==="study"&&sessionMethod==="writing")finishWriting();practiceOpen=false;mode="list";editingWord=null;break;
 case "daily-start":startDaily(false);return;
 case "daily-review":startDaily(true);return;
+case "daily-set":startVocabularySet(b.dataset.id);return;
 case "add":editingWord=null;formType=pos==="all"||pos==="unclassified"?"noun":pos;mode="add";break;
 case "edit-word":editingWord=state.words.find(w=>w.id===b.dataset.id);if(!editingWord)return;formType=typeOf(editingWord)==="unclassified"?"noun":typeOf(editingWord);mode="edit";break;
 case "pos":pos=b.dataset.id;listPage=1;break;
@@ -312,7 +446,16 @@ case "writing-char":{const input=(writingInputTarget?$(writingInputTarget):null)
 case "flip":if(mode!=="study"||sessionMethod!=="cards"||!queue[index])return;flipped=!flipped;turning=true;render();turning=false;$(".flip-card")?.focus({preventScroll:true});return;
 case "know":case "forgot":if(sessionMethod!=="cards"||!flipped||!queue[index])return;advanceWord(queue[index],a==="know");if(a==="know")sessionCorrect++;index++;flipped=false;break;
 case "delete-word":if(!confirm("Opravdu smazat toto vlastní slovíčko?"))return;state.words=state.words.filter(w=>w.id!==b.dataset.id);delete state.reviews[b.dataset.id];delete state.mistakes[b.dataset.id];save();break;
-case "lesson":lesson=GRAMMAR.find(g=>g.id===b.dataset.id);index=0;answer=null;sessionCorrect=0;break;
+case "course-open":if(!courseAccess(b.dataset.id))return;courseId=b.dataset.id;lesson=null;break;
+case "course-back":courseId=null;break;
+case "course-practice":if(courseId)startCourseRound(courseId,"practice");return;
+case "course-test":if(courseId)startCourseRound(courseId,"test");return;
+case "course-review":if(courseId)startCourseRound(courseId,"review");return;
+case "course-answer":if(courseId)acceptCourseAnswer(courseId,b.dataset.answer);return;
+case "course-next":if(courseId)nextCourseQuestion(courseId);return;
+case "course-char":{const input=$("#course-answer");if(!input)return;input.setRangeText(b.dataset.char,input.selectionStart??input.value.length,input.selectionEnd??input.value.length,"end");input.focus();return;}
+case "course-mistake":pendingCourseId=b.dataset.id;location.hash="grammar";return;
+case "lesson":courseId=null;lesson=GRAMMAR.find(g=>g.id===b.dataset.id);index=0;answer=null;sessionCorrect=0;break;
 case "grammar-back":lesson=null;break;
 case "grammar-answer":if(answer!==null)return;{const q=lesson.questions[index],id=lesson.id+"-"+index;answer=b.dataset.answer;const correct=answer===q[1];record(correct);if(correct){sessionCorrect++;delete state.mistakes[id];}else mistake({id,type:"grammar",prompt:q[0],answer:q[1],options:options(q),explanation:q[3]});save();}break;
 case "grammar-next":if(answer===null)return;index++;answer=null;if(index===lesson.questions.length){state.finished[lesson.id]=true;save();}break;
@@ -340,10 +483,6 @@ document.addEventListener("change",e=>{
     const value=Math.max(0,Math.min(600,Math.round(Number(e.target.value)||0)));
     modifyDay(activityDate||today(),item=>{item.minutes[id]=value;if(value>0)item.done[id]=true;});render();return;
   }
-  if(e.target.dataset?.grammarStatus){
-    const id=e.target.dataset.grammarStatus,value=e.target.value;
-    if(GRAMMAR_ITEMS.some(g=>g[0]===id)&&["new","learning","mastered"].includes(value)){state.grammarStatus[id]=value;save();render();}return;
-  }
 
   if(e.target.id==="direction"||e.target.id==="daily-direction"||e.target.id==="session-direction"){
   const next=e.target.value;
@@ -353,7 +492,7 @@ document.addEventListener("change",e=>{
   if(e.target.id==="session-direction"){flipped=false;writingResult=null;writingInputTarget=next==="cs"?"#translation-answer":"#plural-answer";render();$("#session-direction")?.focus();}
 }if(e.target.id==="daily-goal"){const n=Number(e.target.value);if(DAILY_GOALS.includes(n)){state.dailyGoal=n;save();render();}}if(e.target.id==="knowledge-filter"){knowledgeFilter=e.target.value;listPage=1;refreshWordlist();}if(e.target.id==="study-kind"){studyKind=e.target.value;render();}if(e.target.id==="sort"){sortBy=e.target.value;listPage=1;refreshWordlist();}if(e.target.id==="form-pos"){const old=Object.fromEntries(new FormData($("#wordform")));formType=e.target.value;const draft={...old,de:old.de||old.lemma||""};$("#form-fields").innerHTML=formFields(formType,draft,{article:old.article||"",lemma:old.lemma||old.de||""});}});
 document.addEventListener("input",e=>{if(e.target.id==="search"){query=e.target.value;listPage=1;refreshWordlist();}});
-document.addEventListener("submit",e=>{if(e.target.id==="translation-form"){e.preventDefault();checkWriting(e.target.elements.answer.value,e.target.elements.plural?.value||"");return;}if(e.target.id==="wordform"){e.preventDefault();const f=Object.fromEntries(new FormData(e.target));for(const k in f)f[k]=f[k].trim();if(f.pos==="noun")f.de=f.article+" "+f.lemma;const missing=!f.de||!f.cs||(f.pos==="noun"&&(!f.article||!f.lemma||!f.plural))||(f.pos==="verb"&&(!f.preterite||!f.perfect));if(missing){$("#wordform-error").textContent="Vyplň všechny povinné údaje.";return;}const id=editingWord?.id||"u"+(crypto.randomUUID?.()||Date.now()+"-"+Math.random());const word={id,topic:editingWord?.topic||"Allgemein",...f};if(editingWord){state.words=state.words.map(w=>w.id===id?word:w);if(state.mistakes[id])state.mistakes[id]={...state.mistakes[id],prompt:word.de,answer:word.cs,explanation:[...forms(word).map(([a,b])=>a+": "+b),word.example].filter(Boolean).join(" · ")};}else state.words.push(word);save();mode="list";editingWord=null;pos=f.pos;practiceOpen=false;query="";knowledgeFilter="all";listPage=1;render();}if(e.target.id==="noteform"){e.preventDefault();state.notes[examTopic.id]=new FormData(e.target).get("note");save();$("#note-status").textContent="Poznámky uloženy.";}});
+document.addEventListener("submit",e=>{if(e.target.id==="course-form"){e.preventDefault();if(courseId)acceptCourseAnswer(courseId,e.target.elements.answer.value);return;}if(e.target.id==="translation-form"){e.preventDefault();checkWriting(e.target.elements.answer.value,e.target.elements.plural?.value||"");return;}if(e.target.id==="wordform"){e.preventDefault();const f=Object.fromEntries(new FormData(e.target));for(const k in f)f[k]=f[k].trim();if(f.pos==="noun")f.de=f.article+" "+f.lemma;const missing=!f.de||!f.cs||(f.pos==="noun"&&(!f.article||!f.lemma||!f.plural))||(f.pos==="verb"&&(!f.preterite||!f.perfect));if(missing){$("#wordform-error").textContent="Vyplň všechny povinné údaje.";return;}const id=editingWord?.id||"u"+(crypto.randomUUID?.()||Date.now()+"-"+Math.random());const word={id,topic:editingWord?.topic||"Allgemein",...f};if(editingWord){state.words=state.words.map(w=>w.id===id?word:w);if(state.mistakes[id])state.mistakes[id]={...state.mistakes[id],prompt:word.de,answer:word.cs,explanation:[...forms(word).map(([a,b])=>a+": "+b),word.example].filter(Boolean).join(" · ")};}else state.words.push(word);save();mode="list";editingWord=null;pos=f.pos;practiceOpen=false;query="";knowledgeFilter="all";listPage=1;render();}if(e.target.id==="noteform"){e.preventDefault();state.notes[examTopic.id]=new FormData(e.target).get("note");save();$("#note-status").textContent="Poznámky uloženy.";}});
 $("#date").textContent=new Intl.DateTimeFormat("cs-CZ",{day:"numeric",month:"long",year:"numeric"}).format(new Date());render();
 for(const event of ["pointerdown","keydown","input","touchstart"])document.addEventListener(event,studyInteraction,{passive:true});
 document.addEventListener("visibilitychange",updateStudyClock);
