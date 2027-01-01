@@ -241,3 +241,23 @@ button.course-status:focus-visible{outline:2px solid var(--green);outline-offset
     content:"Přeložit";position:absolute;z-index:20;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);padding:4px 8px;border-radius:4px;background:var(--green);color:white;font:500 11px/1.3 system-ui,sans-serif;letter-spacing:normal;white-space:nowrap;pointer-events:none
   }
 }
+
+/* One-input word capture: reference lookup first, full form only for review. */
+.quick-word{max-width:900px;margin-inline:auto}
+.quick-word h2,.lookup-review h2{margin-bottom:14px}
+.lookup-input-row{display:flex;align-items:stretch;gap:12px;margin:6px 0 12px}
+.lookup-input-row input{min-width:0;flex:1;font-size:clamp(18px,2.4vw,25px);padding:14px 16px}
+.lookup-input-row .btn{flex:none}
+.lookup-context summary,.lookup-details summary{cursor:pointer;color:var(--green);font-weight:600}
+.lookup-context textarea{margin-top:8px}
+.lookup-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.lookup-choices{display:grid;gap:7px;margin:14px 0}
+.lookup-choice{display:grid;gap:4px;text-align:left;background:#edf0e7;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:13px;font:inherit;cursor:pointer}
+.lookup-choice:hover,.lookup-choice:focus-visible{border-color:var(--green);background:#e2eadc}
+.lookup-choice strong{font:400 25px/1.2 var(--serif)}
+.lookup-choice small{color:var(--muted)}
+.lookup-fallback{display:grid;gap:12px;margin-top:12px}
+.lookup-details{border:1px solid var(--line);padding:12px 14px;border-radius:6px}
+.lookup-details p,.lookup-details textarea,.lookup-details form{margin-top:10px}
+.lookup-review{max-width:900px;margin-inline:auto;padding-bottom:12px}
+@media(max-width:600px){.lookup-input-row{flex-direction:column;gap:8px}.lookup-input-row button{width:100%}.lookup-choice{padding:10px}}

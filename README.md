@@ -33,3 +33,11 @@ Přehled umožňuje otevřít teorii i u uzamčených kapitol; testy zůstávaj�
 
 ### Překlad slov v gramatice
 V gramatických zadáních a zpětné vazbě lze kliknout nebo klávesnicí otevřít překlad slova. U možností výběru je překlad oddělený od označení odpovědi. Slovníček `translations.js` obsahuje české významy pro všechna aktuální zadání a odpovědi; doplňují jej osobní a výchozí slovíčka. Jde o lexikální nápovědu, nikoli překlad celé věty. Nové výrazy bez lokálního překladu nabídnou odkaz do externího slovníku; aplikace externí službu sama nekontaktuje. Při doplnění gramatické kapitoly rozšiř slovníček a spusť testy. Trénink slovní zásoby zůstává bez této nápovědy.
+
+
+### Rychlé přidávání slovíček bez API
+Nové slovíčko začíná jediným vstupem základního německého tvaru; případně lze přidat kontext. `word-lookup.js` vyhledává v osobním slovníku a v samostatných 266 autorsky zpracovaných pomocných heslech (nejde o kopii Seznamu a nepřidávají se automaticky k učení). Návrh vždy projde kontrolou uživatele a explicitním uložením. Přesný duplikát se stejným významem se neuloží. Volba Uložit a přidat další umožňuje rychlý zápis při čtení.
+
+Každý návrh má odkaz na heslo v Seznam Slovníku. U neznámých výrazů lze vložit krátký výpis hlavičky hesla a prvního významu; parser rozpoznává jednoznačné značky koncovek a pomocná slovesa, nejasnosti zůstávají prázdné. Alternativně aplikace připraví kopírovatelné zadání pro ChatGPT a načte uživatelem vložený JSON, který se označí jako automaticky neověřený. Toto není API integrace ani automatické stažení obsahu ze Seznamu. Nejsou potřeba žádné přihlašovací údaje, klíče, externí backend ani placené služby. Lokální pomocná hesla jsou jazykové návrhy, nikoli ověřená databáze Seznamu. Před uložením zkontroluj tvary a význam ve zdroji.
+
+Kontrola syntaxe všech JS souborů: `node --check app.js && node --check data.js && node --check translations.js && node --check word-lookup.js`. Regresní testy: `node --test tests/grammar-progress.test.cjs`.

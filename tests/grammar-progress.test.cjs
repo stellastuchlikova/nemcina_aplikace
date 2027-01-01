@@ -14,15 +14,15 @@ function boot(saved = null, hash = "#train", date = "2027-01-01") {
     static now(){return +new Date(date+"T12:00:00+01:00");}
   };
   const ctx = vm.createContext({
-    Date:Clock, Intl, console, location:{hash},
+    Date:Clock, Intl, console, location:{hash},crypto:{randomUUID:()=>String(Math.random())},FormData:class{constructor(form){this.values=form.values;}*[Symbol.iterator](){yield* Object.entries(this.values);}},
     localStorage:{ getItem:()=>memory, setItem:(_,value)=>{memory=value;} },
     document:{ querySelector:key=>nodes[key]??=(element()), querySelectorAll:()=>[],addEventListener:(type,fn)=>{handlers[type]=fn;},hidden:false },
     window:{addEventListener(){},scrollTo(){}},setInterval(){},setTimeout(){}
   });
   const run = script => vm.runInContext(script,ctx);
-  run(source("data.js")); run(source("translations.js")); run(source("app.js"));
+  run(source("data.js")); run(source("translations.js")); run(source("word-lookup.js")); run(source("app.js"));
   return {run, html:()=>nodes["#view"].innerHTML, saved:()=>memory,
-    click(action,id){handlers.click({target:{closest:()=>({dataset:{action,id}})},preventDefault(){}});}};
+    click(action,id){handlers.click({target:{closest:()=>({dataset:{action,id}})},preventDefault(){}});},submit(id,values,submitter){handlers.submit({target:{id,values},submitter,preventDefault(){}});}};
 }
 function finishBasics(app){
   app.click("train-basics");
@@ -140,4 +140,65 @@ test("translation popup toggles without advancing or recording an answer",()=>{
     !button.nextElementSibling.hidden&&button["aria-expanded"]==="true"
   }`),true);
   assert.equal(app.run("state.attempts"),before);
+});
+test("quick capture is a one-field form and local proposals never enter training by themselves",()=>{
+  const app=boot(null,"#vocab");
+  const count=app.run("words().length");
+  app.click("add");
+  assert.match(app.html(),/Rychlé přidání/);
+  assert.match(app.html(),/id="lookup-term"/);
+  assert.doesNotMatch(app.html(),/id="wordform"/);
+  app.run('runQuickLookup("Entscheidung");render()');
+  assert.match(app.html(),/id="wordform"/);
+  assert.equal(app.run("quickLookup.draft.article"),"die");
+  assert.equal(app.run("quickLookup.draft.plural"),"die Entscheidungen");
+  assert.equal(app.run("words().length"),count);
+  app.run('runQuickLookup("entgegnen");render()');
+  assert.equal(app.run("quickLookup.draft.preterite"),"entgegnete");
+  assert.equal(app.run("quickLookup.draft.perfect"),"hat entgegnet");
+  assert.match(app.html(),/Uložit a přidat další/);
+  app.run('runQuickLookup("Band");render()');
+  assert.ok(app.run("quickLookup.results.length")>=3);
+  assert.equal(app.run("quickLookup.draft"),null);
+  app.run('runQuickLookup("xxy-unbekannt-testwort");render()');
+  assert.match(app.html(),/Vložit výpis hesla ze Seznamu/);
+  assert.match(app.html(),/Doplnit s pomocí ChatGPT/);
+  assert.doesNotMatch(app.html(),/id="wordform"/);
+});
+test("Seznam excerpt parsing expands explicit endings and avoids inventing ambiguous forms",()=>{
+  const app=boot(null,"#vocab");
+  const noun=app.run('parseDictionaryExcerpt("Stimme","Stimme\\nDie, podstatné jméno~, ~n\\n1. hlas")');
+  assert.equal(noun.de,"die Stimme");assert.equal(noun.plural,"die Stimmen");assert.equal(noun.cs,"hlas");
+  const verb=app.run('parseDictionaryExcerpt("gehen","gehen\\nSloveso ging, i. gegangen\\n1. jít")');
+  assert.equal(verb.preterite,"ging");assert.equal(verb.perfect,"ist gegangen");
+  const uncertain=app.run('parseDictionaryExcerpt("abziehen","abziehen\\nSloveso zog ab, h./i. abgezogen\\n1. stáhnout")');
+  assert.equal(uncertain.perfect,"");
+  const umlaut=app.run('parseDictionaryExcerpt("Haus","Haus\\nDas, podstatné jméno~es, ¨~er\\n1. dům")');
+  assert.equal(umlaut.plural,"");
+});
+test("AI paste accepts only structured fields and safely encodes source links",()=>{
+  const app=boot(null,"#vocab");
+  const draft=app.run('parseLookupJson(JSON.stringify({pos:"verb",de:"verstehen",cs:"rozumět",preterite:"verstand",perfect:"hat verstanden",id:"wrong",sourceUrl:"javascript:evil"}))');
+  assert.equal(draft.perfect,"hat verstanden");
+  assert.equal(draft.id,undefined);
+  assert.equal(draft.sourceUrl,undefined);
+  assert.throws(()=>app.run('parseLookupJson("{\\"pos\\":\\"hack\\"}")'));
+  assert.equal(app.run('dictionaryUrl("die Stimme")'),"https://slovnik.seznam.cz/preklad/nemecky_cesky/die%20Stimme");
+});
+
+test("saving a reviewed word preserves existing vocabulary, supports next capture and rejects an exact duplicate",()=>{
+  const app=boot(null,"#vocab");
+  const count=app.run("words().length");
+  app.click("add");app.run('runQuickLookup("Entscheidung");render()');
+  const fields={pos:"noun",article:"die",lemma:"Entscheidung",plural:"die Entscheidungen",cs:"rozhodnutí",example:""};
+  app.submit("wordform",fields,{name:"save-next"});
+  assert.equal(app.run("words().length"),count+1);
+  assert.equal(app.run("mode"),"add");
+  assert.match(app.html(),/id="lookup-term"/);
+  const resumed=boot(app.saved(),"#vocab");
+  assert.equal(resumed.run("words().length"),count+1);
+  assert.equal(resumed.run("state.words.at(-1).lookupSource"),"local");
+  resumed.click("add");resumed.run('runQuickLookup("Entscheidung");render()');
+  resumed.submit("wordform",fields);
+  assert.equal(resumed.run("words().length"),count+1);
 });
