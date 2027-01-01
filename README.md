@@ -22,3 +22,10 @@ Rozšíření témat, import/export slovíček, synchronizace mezi zařízeními
 
 ### Wortschatz
 Slovní druh → výběr jednoho či více témat → prohledávatelný slovník s řazením a stránkováním. Kartičky respektují aktuální výběr. Režim Wortformen se zaměřuje na člen/plurál nebo Präteritum/Perfekt. Vlastní záznamy mají podle slovního druhu povinné tvary; u podstatných jmen bez běžného plurálu se uvádí výslovná poznámka. Původní ID slovíček a klíč lokálního úložiště zůstávají stejné.
+
+
+### Denní gramatický plán
+Přehled umožňuje otevřít teorii i u uzamčených kapitol; testy zůstávají uzamčené dle dosavadních pravidel. U dokončených lekcí je vidět termín dalšího opakování. Denní plán obsahuje základy, každé splatné opakování a konkrétní krok kapitoly (teorie + procvičení nebo test). Sedmý den se nová kapitola nenastavuje. Plán je uložen společně s denními výsledky; den je hotový pouze při splnění všech povinných úloh včetně slovíček. Dosud nepřipravené kapitoly nelze hodnotit.
+
+### Testy
+`node --check app.js && node --check data.js && node --test tests/grammar-progress.test.cjs` (Node.js 18+). Aplikace nemá build krok ani nakonfigurovaný lint; jde o statické HTML/CSS/JS.
