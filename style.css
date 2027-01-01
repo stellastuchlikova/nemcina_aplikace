@@ -46,3 +46,27 @@
   .dictionary-row .entry-details:has(> .form-value + .form-value)>.form-value b{font-size:19px}
 }
 .dictionary-row .entry-details:has(> .form-value + .form-value)>.word-status{justify-self:start}
+
+/* Click-anywhere flashcards, with the answer becoming the primary word. */
+.card-session-tools{display:flex;align-items:flex-end;justify-content:flex-end;gap:14px;flex-wrap:wrap}
+.card-direction{font-size:11px;color:var(--muted);gap:4px}
+.card-direction select{font-size:13px;width:auto;min-width:155px}
+.training-card .flip-card{position:relative;width:100%;color:var(--ink);cursor:pointer;padding-bottom:48px;overflow:hidden;touch-action:manipulation}
+.flip-card .card-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;min-width:0}
+.flip-card .card-main-word{font:400 clamp(28px,4.5vw,47px)/1.16 var(--serif);letter-spacing:-.6px;max-width:100%;overflow-wrap:anywhere}
+.flip-card .card-secondary-word{font-size:clamp(16px,2.4vw,23px);line-height:1.35;font-weight:600;max-width:100%;overflow-wrap:anywhere}
+.flip-card .flash-forms:empty{display:none}
+.flip-card .flip-hint{position:absolute;bottom:15px;left:12px;right:12px;text-align:center;color:var(--muted);font-size:12px;line-height:1.4}
+.flip-card .flip-hint span{font-size:15px;margin-right:3px}
+.flip-card:hover{border-color:#91a58e}
+.flip-card.is-turning .card-inner{animation:card-turn .24s cubic-bezier(.2,.7,.25,1) both}
+@keyframes card-turn{from{transform:perspective(850px) rotateY(-64deg);opacity:.2}to{transform:perspective(850px) rotateY(0);opacity:1}}
+.training-card .training-actions{min-height:46px}
+@media(max-width:640px){
+  .card-session-tools{gap:7px;align-items:flex-end}
+  .card-direction select{min-width:0;font-size:12px;padding:8px}
+  .vocab-heading:has(.card-session-tools){flex-wrap:wrap}
+  .card-session-tools .btn{margin-top:0}
+  .training-card .flip-card{padding:18px 14px 43px}
+}
+@media(prefers-reduced-motion:reduce){.flip-card.is-turning .card-inner{animation:none}}
