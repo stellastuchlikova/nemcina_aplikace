@@ -20,7 +20,7 @@ function boot(saved = null, hash = "#train", date = "2027-01-01") {
     window:{addEventListener(){},scrollTo(){}},setInterval(){},setTimeout(){}
   });
   const run = script => vm.runInContext(script,ctx);
-  run(source("data.js")); run(source("translations.js")); run(source("word-lookup.js")); run(source("app.js"));
+  run(source("data.js")); run(source("translations.js")); run(source("word-lookup.js")); run(source("online-lookup.js")); run(source("app.js"));
   return {run, html:()=>nodes["#view"].innerHTML, saved:()=>memory,
     click(action,id){handlers.click({target:{closest:()=>({dataset:{action,id}})},preventDefault(){}});},submit(id,values,submitter){handlers.submit({target:{id,values},submitter,preventDefault(){}});}};
 }
@@ -201,4 +201,17 @@ test("saving a reviewed word preserves existing vocabulary, supports next captur
   resumed.click("add");resumed.run('runQuickLookup("Entscheidung");render()');
   resumed.submit("wordform",fields);
   assert.equal(resumed.run("words().length"),count+1);
+});
+test("automatic lookup fills review form, preserves source and saves only on confirmation",async()=>{
+  const app=boot(null,"#vocab");
+  app.click("add");
+  const count=app.run("words().length");
+  app.run(`lookupOnline=async()=>[{pos:"noun",de:"die Zuneigung",article:"die",lemma:"Zuneigung",plural:"die Zuneigungen",cs:"náklonnost",sourceUrls:["https://de.wiktionary.org/wiki/Zuneigung"]}]`);
+  await app.run('runAutomaticLookup("Zuneigung")');
+  assert.match(app.html(),/Automaticky doplněno z Wiktionary/);
+  assert.match(app.html(),/die Zuneigungen/);
+  assert.equal(app.run("words().length"),count);
+  app.submit("wordform",{pos:"noun",article:"die",lemma:"Zuneigung",plural:"die Zuneigungen",cs:"náklonnost",example:""});
+  assert.equal(app.run("words().length"),count+1);
+  assert.equal(app.run("state.words.at(-1).lookupSources[0]"),"https://de.wiktionary.org/wiki/Zuneigung");
 });
