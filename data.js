@@ -479,3 +479,100 @@ const GOETHE_WRITING={
  ["b2-message","Formelle Nachricht","mind. 100 Wörter",25,"Du machst ein Praktikum in einer Firma. Wegen einer wichtigen Prüfung möchtest du deinen Arbeitsplan für die nächste Woche ändern.",["Erkläre deine Situation.","Bitte höflich um Verständnis.","Beschreibe, wie du deine Aufgaben trotzdem erledigen kannst.","Mache einen konkreten Vorschlag für die Arbeitszeiten."]]
  ]
 };
+
+// Additional original grammar chapters. Typed answers target a single grammatical form.
+Object.assign(GRAMMAR_COURSES,{
+ pronouns:{
+ title:"Zájmena a N-Deklination",instruction:"Doplň správný tvar zájmena nebo podstatného jména.",
+ theory:[["Osobní zájmena","Nominativ: ich, du, er, sie, es, wir, ihr, sie/Sie. Akuzativ: mich, dich, ihn, sie, es, uns, euch, sie/Sie. Dativ: mir, dir, ihm, ihr, ihm, uns, euch, ihnen/Ihnen."],["Zvratná zájmena","Ich wasche mich, du wäschst dich, er wäscht sich. S přímým předmětem bývá zvratné zájmeno v dativu: Ich wasche mir die Hände."],["Přivlastňovací člen","Mein, dein, sein, ihr, unser, euer, ihr/Ihr se skloňují jako ein. Pozor na euer → eure, eurem."],["N-Deklination","Některá maskulina mají ve všech pádech kromě nominativu singuláru -(e)n: der Student, den Studenten, dem Studenten, des Studenten; der Mensch, der Junge, der Kollege. Výjimka: der Name, des Namens."]],
+ practice:[
+ ["Kannst du ___ (ich) helfen?","mir","Helfen vyžaduje dativ."],
+ ["Ich habe ___ (er) gestern gesehen.","ihn","Sehen vyžaduje akuzativ."],
+ ["Wir danken ___ (sie, Pl.).","ihnen","Danken vyžaduje dativ."],
+ ["Er wäscht ___ die Hände.","sich","U třetí osoby má zvratné zájmeno v dativu i akuzativu tvar sich."],
+ ["Ich putze ___ die Zähne.","mir","Zähne jsou přímý předmět; zvratné zájmeno je v dativu."],
+ ["Sie besucht ___ (ihr) Großvater.","ihren","Akuzativ maskulina po přivlastňovacím členu."],
+ ["Wir sprechen mit dem ___ (Student).","Studenten","Slabé maskulinum v dativu."],
+ ["Das ist die Tasche des ___ (Junge).","Jungen","N-Deklination v genitivu."],
+ ["Ich kenne den ___ (Mensch) nicht.","Menschen","N-Deklination v akuzativu."],
+ ["Was habt ihr mit ___ (euer) Lehrerin besprochen?","eurer","Mit vyžaduje dativ."],
+ ["Sie zeigt ___ (wir) die Wohnung.","uns","Příjemce v dativu."],
+ ["Ich möchte mich bei ___ (Sie) bedanken.","Ihnen","Bei vyžaduje dativ; zdvořilostní zájmeno."]
+ ],
+ test:[
+ ["Sie erklärt ___ (du) die Regel.","dir","Příjemce v dativu."],
+ ["Ich rufe ___ (sie, Sg.) später an.","sie","Anrufen vyžaduje akuzativ."],
+ ["Bitte hilf ___ (er).","ihm","Helfen + dativ."],
+ ["Wir treffen ___ (ihr) am Bahnhof.","euch","Treffen + akuzativ."],
+ ["Ich habe ___ (ich, reflexiv) verlaufen.","mich","Sich verlaufen + akuzativ."],
+ ["Du solltest ___ die Hände waschen.","dir","Hände jsou přímý předmět."],
+ ["Das ist der Ausweis des ___ (Student).","Studenten","Slabé maskulinum v genitivu."],
+ ["Ich frage den ___ (Kollege).","Kollegen","N-Deklination v akuzativu."],
+ ["Wir helfen dem ___ (Junge).","Jungen","N-Deklination v dativu."],
+ ["Wegen des ___ (Name) des Autors …","Namens","Name má genitiv Namens."],
+ ["Sie hat mit ___ (ihr, poss.) Schwester gesprochen.","ihrer","Mit + dativ feminina."],
+ ["Ich wünsche ___ (Sie) einen schönen Tag.","Ihnen","Wünschen: příjemce v dativu."]
+ ]},
+ wordorder:{
+ title:"Slovosled a větný rámec",instruction:"Napiš celou německou větu ze zadaných částí.",
+ theory:[["V2","V oznamovací hlavní větě stojí určitý slovesný tvar na druhém větném členu, nikoli nutně jako druhé slovo. Heute gehe ich zur Schule."],["Inverze","Pokud je na začátku časový údaj nebo příslovce, podmět stojí obvykle za určitým slovesem: Deshalb lerne ich täglich."],["Větný rámec","Modální sloveso, pomocné sloveso a odlučitelná předpona tvoří rámec: Ich muss heute arbeiten. Sie hat gestern gelernt. Er steht früh auf."],["Otázky","Ano/ne: Kommst du morgen? Doplňovací otázka: Wann kommst du morgen?"]],
+ practice:[
+ ["Heute / ich / lerne / Deutsch","Heute lerne ich Deutsch","Časový údaj na prvním místě, sloveso druhé."],
+ ["Morgen / wir / fahren / nach Wien","Morgen fahren wir nach Wien","Po časovém údaji stojí sloveso před podmětem."],
+ ["Deshalb / ich / bleibe / zu Hause","Deshalb bleibe ich zu Hause","Deshalb obsazuje první větný člen."],
+ ["Ich / muss / heute / arbeiten","Ich muss heute arbeiten","Infinitiv na konci."],
+ ["Gestern / er / hat / gekocht","Gestern hat er gekocht","Pomocné sloveso na druhém místě."],
+ ["Sie / steht / um sieben Uhr / auf","Sie steht um sieben Uhr auf","Odlučitelná předpona na konci."],
+ ["Wann / du / kommst / zurück / ?","Wann kommst du zurück","W-otázka: sloveso hned za tázacím slovem."],
+ ["Du / hast / morgen / Zeit / ? (Ano/ne otázka)","Hast du morgen Zeit","Ano/ne otázka začíná slovesem."],
+ ["Vielleicht / wir / können / morgen / kommen","Vielleicht können wir morgen kommen","Určité sloveso druhé, infinitiv na konci."],
+ ["Am Wochenende / ich / möchte / lesen","Am Wochenende möchte ich lesen","První větný člen může mít více slov."],
+ ["Zum Beispiel / man / kann / mit dem Zug / fahren","Zum Beispiel kann man mit dem Zug fahren","Zum Beispiel tvoří jeden větný člen."],
+ ["Er / ruft / seine Freundin / an","Er ruft seine Freundin an","Odlučitelná předpona na konci."]
+ ],
+ test:[
+ ["Danach / ich / gehe / einkaufen","Danach gehe ich einkaufen","Inverze po danach."],
+ ["Nächste Woche / wir / haben / eine Prüfung","Nächste Woche haben wir eine Prüfung","V2 po časovém údaji."],
+ ["Leider / sie / hat / keine Zeit","Leider hat sie keine Zeit","Inverze po leider."],
+ ["Wir / wollen / heute / schwimmen","Wir wollen heute schwimmen","Infinitiv tvoří závěr větného rámce."],
+ ["Um acht Uhr / der Film / fängt / an","Um acht Uhr fängt der Film an","Sloveso fängt na druhém místě."],
+ ["Warum / ihr / seid / so müde / ?","Warum seid ihr so müde","W-otázka."],
+ ["Sie / kann / gut / Deutsch / sprechen / ? (Ano/ne otázka)","Kann sie gut Deutsch sprechen","Ano/ne otázka začíná slovesem."],
+ ["Gestern / ich / habe / viel / gelesen","Gestern habe ich viel gelesen","Perfekt: pomocné sloveso druhé."],
+ ["Trotzdem / er / möchte / teilnehmen","Trotzdem möchte er teilnehmen","Trotzdem vyvolává inverzi."],
+ ["In der Bibliothek / wir / lernen / oft","In der Bibliothek lernen wir oft","Místní údaj je první větný člen."],
+ ["Wann / der Unterricht / hört / auf / ?","Wann hört der Unterricht auf","Odlučitelná předpona na konci."],
+ ["Aus diesem Grund / ich / habe / mich / angemeldet","Aus diesem Grund habe ich mich angemeldet","Habe je na druhém místě, Partizip II na konci."]
+ ]},
+ subordinate:{
+ title:"Vedlejší věty",instruction:"Doplň celou vedlejší větu ve správném slovosledu.",
+ theory:[["Sloveso na konci","Dass, weil, obwohl, wenn, als, ob a další podřadicí spojky posouvají určitý slovesný tvar na konec: Ich lerne, weil ich eine Prüfung habe."],["Vedlejší věta jako první člen","Wenn ich Zeit habe, lese ich. Po úvodní vedlejší větě začíná hlavní věta určitým slovesem."],["Rozdíl wenn × ob × als","Wenn označuje podmínku nebo opakovanou událost, ob nepřímou otázku ano/ne, als jednorázovou událost v minulosti."],["Větný rámec","Weil ich arbeiten muss. Obwohl sie gestern gelernt hat. Dass er morgen ankommt."]],
+ practice:[
+ ["Ich bleibe zu Hause, weil … [ich / krank / bin]","ich krank bin","Určité sloveso na konci."],
+ ["Sie sagt, dass … [sie / Zeit / hat]","sie Zeit hat","Dass uvádí vedlejší větu."],
+ ["Wir gehen spazieren, obwohl … [es / regnet]","es regnet","Obwohl + sloveso na konci."],
+ ["Ich weiß nicht, ob … [er / heute / kommt]","er heute kommt","Ob = zda."],
+ ["Wenn … [ich / Zeit / habe], lese ich.","ich Zeit habe","Wenn uvádí podmínku."],
+ ["Als … [ich / klein / war], wohnte ich hier.","ich klein war","Als pro jednorázové období v minulosti."],
+ ["Er lernt, weil … [er / eine Prüfung / machen / muss]","er eine Prüfung machen muss","Modální sloveso na konci."],
+ ["Sie erzählt, dass … [sie / gestern / gearbeitet / hat]","sie gestern gearbeitet hat","Pomocné sloveso je na konci."],
+ ["Ich freue mich, wenn … [du / morgen / ankommst]","du morgen ankommst","Odlučitelná předpona se spojí se slovesem."],
+ ["Obwohl … [wir / müde / sind], gehen wir weiter.","wir müde sind","Obwohl + sloveso na konci."],
+ ["Er fragt, ob … [wir / helfen / können]","wir helfen können","Modální sloveso je na konci."],
+ ["Sie bleibt hier, bis … [der Zug / kommt]","der Zug kommt","Bis uvádí časovou větu."]
+ ],
+ test:[
+ ["Ich hoffe, dass … [du / morgen / Zeit / hast]","du morgen Zeit hast","Dass + určité sloveso na konci."],
+ ["Er kommt nicht, weil … [er / krank / ist]","er krank ist","Weil označuje důvod."],
+ ["Ich weiß nicht, ob … [sie / das Buch / gelesen / hat]","sie das Buch gelesen hat","Ob + Perfekt."],
+ ["Wenn … [das Wetter / schön / ist], fahren wir los.","das Wetter schön ist","Podmínková věta."],
+ ["Sie lernt, obwohl … [sie / müde / ist]","sie müde ist","Přípustková vedlejší věta."],
+ ["Als … [wir / in Berlin / waren], besuchten wir das Museum.","wir in Berlin waren","Als pro jednorázovou minulou situaci."],
+ ["Er sagt, dass … [er / früh / aufsteht]","er früh aufsteht","Odlučitelná předpona je součástí slovesa."],
+ ["Ich warte, bis … [du / fertig / bist]","du fertig bist","Časová věta s bis."],
+ ["Wir gehen, weil … [wir / den Bus / erreichen / müssen]","wir den Bus erreichen müssen","Modální sloveso na konci."],
+ ["Sie fragt, ob … [ich / morgen / mitkommen / kann]","ich morgen mitkommen kann","Nepřímá ano/ne otázka."],
+ ["Obwohl … [er / viel / gearbeitet / hat], ist er nicht müde.","er viel gearbeitet hat","Pomocné sloveso na konci."],
+ ["Ich bleibe hier, solange … [du / mich / brauchst]","du mich brauchst","Solange označuje trvání."]
+ ]}
+});
