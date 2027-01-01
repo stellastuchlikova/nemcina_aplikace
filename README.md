@@ -9,7 +9,7 @@ Osobní webová studovna pro systematické procvičování německé slovní zá
 - `app.js`: navigace, kartičky, plánování opakování, cvičení, chyby a ukládání.
 - `localStorage`: osobní data výhradně v konkrétním prohlížeči. Nejsou součástí veřejného repozitáře.
 
-Bez závislostí, účtu, placeného API nebo AI. Obsah v této verzi je úvodní sada, nikoli kompletní sylabus B2.
+Bez závislostí, účtu nebo placeného API. Rychlé přidávání využívá bezplatné veřejné slovníkové služby. Obsah v této verzi je úvodní sada, nikoli kompletní sylabus B2.
 
 ## Spuštění
 Otevři index.html nebo spusť `python3 -m http.server 8000` a otevři http://localhost:8000.
@@ -35,9 +35,13 @@ Přehled umožňuje otevřít teorii i u uzamčených kapitol; testy zůstávaj�
 V gramatických zadáních a zpětné vazbě lze kliknout nebo klávesnicí otevřít překlad slova. U možností výběru je překlad oddělený od označení odpovědi. Slovníček `translations.js` obsahuje české významy pro všechna aktuální zadání a odpovědi; doplňují jej osobní a výchozí slovíčka. Jde o lexikální nápovědu, nikoli překlad celé věty. Nové výrazy bez lokálního překladu nabídnou odkaz do externího slovníku; aplikace externí službu sama nekontaktuje. Při doplnění gramatické kapitoly rozšiř slovníček a spusť testy. Trénink slovní zásoby zůstává bez této nápovědy.
 
 
-### Rychlé přidávání slovíček bez API
+### Rychlé přidávání slovíček bez placeného API
 Nové slovíčko začíná jediným vstupem základního německého tvaru; případně lze přidat kontext. `word-lookup.js` vyhledává v osobním slovníku a v samostatných 266 autorsky zpracovaných pomocných heslech (nejde o kopii Seznamu a nepřidávají se automaticky k učení). Návrh vždy projde kontrolou uživatele a explicitním uložením. Přesný duplikát se stejným významem se neuloží. Volba Uložit a přidat další umožňuje rychlý zápis při čtení.
 
 Každý návrh má odkaz na heslo v Seznam Slovníku. U neznámých výrazů lze vložit krátký výpis hlavičky hesla a prvního významu; parser rozpoznává jednoznačné značky koncovek a pomocná slovesa, nejasnosti zůstávají prázdné. Alternativně aplikace připraví kopírovatelné zadání pro ChatGPT a načte uživatelem vložený JSON, který se označí jako automaticky neověřený. Toto není API integrace ani automatické stažení obsahu ze Seznamu. Nejsou potřeba žádné přihlašovací údaje, klíče, externí backend ani placené služby. Lokální pomocná hesla jsou jazykové návrhy, nikoli ověřená databáze Seznamu. Před uložením zkontroluj tvary a význam ve zdroji.
 
 Kontrola syntaxe všech JS souborů: `node --check app.js && node --check data.js && node --check translations.js && node --check word-lookup.js`. Regresní testy: `node --test tests/grammar-progress.test.cjs`.
+
+
+### Automatické online doplnění (verze 1.23)
+Neznámé základní tvary aplikace vyhledá přímo ve veřejném českém a německém Wiktionary (`online-lookup.js`, MediaWiki API). U jednoznačných hesel doplní slovní druh, člen, plurál, Präteritum, Perfekt a český význam, pokud jsou ve zdroji dostupné. Více variant ponechá k výběru. Odkazy na zdroje (CC BY-SA 4.0) uloží spolu s novými slovy. Pokud Wiktionary neobsahuje český význam jednoznačného hesla, zkusí veřejnou překladovou paměť MyMemory (bez účtu; omezený bezplatný přístup); takový překlad je označen jako slovníkově neověřený. MyMemory nedoplňuje gramatické tvary. Žádné koncovky aplikace neodhaduje. Obě služby dostávají jen hledané německé heslo, nikoli kontext, výsledky učení nebo obsah místní databáze. Seznam je pouze doplňkový odkaz. Při nedostupnosti služby zůstává ruční zadání. Testy: `node --test tests/*.test.cjs`; kontrola syntaxe: `node --check online-lookup.js`.
