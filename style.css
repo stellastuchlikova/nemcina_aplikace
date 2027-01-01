@@ -88,3 +88,19 @@
 .training-card .flash-forms .plural-value b{font:400 clamp(22px,3vw,30px)/1.2 var(--serif);letter-spacing:-.3px}
 .training-card .flash-forms .plural-value small{font-size:10px;letter-spacing:1px;margin-bottom:3px}
 @media(max-width:640px){.writing-prompt{min-height:140px;padding:18px 12px}.writing-form input{font-size:18px}.writing-result{padding:13px}.writing-actions .btn{flex:1}.writing-characters button{min-width:30px}}
+
+/* Two prominent, immediately visible practice modes. */
+.method-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 16px}
+.method-choice{min-height:62px;padding:13px 10px;border:1px solid #bec9ba;border-radius:6px;background:#faf9f3;color:var(--ink);font:400 24px/1.2 var(--serif);text-align:center;transition:background .16s ease,border-color .16s ease,color .16s ease}
+.method-choice:hover:not(.selected){background:#e5ebe0;border-color:#95a98f}
+.method-choice.selected{background:var(--green);border-color:var(--green);color:#fffdf6}
+.daily-hero .method-choices{max-width:530px;margin:19px 0 10px}
+.daily-hero .method-choice{background:#ffffff0b;border-color:#b9cbb46b;color:#f4f4e9}
+.daily-hero .method-choice:hover:not(.selected){background:#ffffff1a;border-color:#e3e9d8}
+.daily-hero .method-choice.selected{background:#f8f6e8;border-color:#f8f6e8;color:var(--green)}
+.plural-input-label{margin-top:15px}
+.plural-unavailable{font-size:12px;margin:8px 0}
+.plural-feedback{font-size:14px;line-height:1.45;margin:4px 0 12px}
+.plural-feedback.is-correct{color:#315d3d}
+.plural-feedback.is-wrong{color:#8e493b}
+@media(max-width:640px){.method-choice{font-size:22px;min-height:56px}.method-choices{gap:7px}.daily-hero .method-choices{margin-top:15px}}
